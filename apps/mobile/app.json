@@ -1,0 +1,53 @@
+{
+  "expo": {
+    "name": "Oldtimer Garage",
+    "slug": "oldtimer-garage",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "oldtimergarage",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#B0E97E",
+        "foregroundImage": "./assets/images/android-vordergrund.png",
+        "monochromeImage": "./assets/images/android-einfarbig.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F3F3F3",
+          "image": "./assets/images/startbild.png",
+          "imageWidth": 120,
+          "dark": {
+            "backgroundColor": "#0E0E0C",
+            "image": "./assets/images/startbild.png"
+          }
+        }
+      ],
+      "expo-secure-store",
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Damit du Fotos deiner Oldtimer auswählen kannst, braucht die App Zugriff auf deine Fotos.",
+          "cameraPermission": "Damit du deine Oldtimer fotografieren kannst, braucht die App Zugriff auf die Kamera.",
+          "microphonePermission": false
+        }
+      ],
+      "@react-native-community/datetimepicker"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

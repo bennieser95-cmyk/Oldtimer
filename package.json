@@ -1,0 +1,12 @@
+{
+  "name": "oldtimer-garage",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "packageManager": "pnpm@12.18.0",
+  "scripts": {
+    "dev:web": "pnpm --filter web dev",
+    "dev:app": "pnpm --filter mobile start",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck"
+  }
+}

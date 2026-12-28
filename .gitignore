@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.expo/
+dist/
+.data/
+.env
+.env.local
+*.log
+test-results/
+playwright-report/
+demo_login.txt
+
+# Bleibt lokal: Geschäftsunterlagen und fremde Design-Vorlagen
+/founder/
+/ui ref/

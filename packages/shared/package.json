@@ -1,0 +1,11 @@
+{
+  "name": "@oldtimer/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./hooks": "./src/hooks.ts", "./formular": "./src/formular.ts", "./anmeldung": "./src/anmeldung.ts", "./hinweis": "./src/hinweis.ts" },
+  "scripts": { "test": "vitest run", "typecheck": "tsc --noEmit" },
+  "dependencies": { "@tanstack/react-query": "5.109.0", "zod": "4.6.7" },
+  "devDependencies": { "typescript": "~6.0.3", "vitest": "5.1.2", "@types/react": "~19.3.0" },
+  "peerDependencies": { "react": "*" }
+}

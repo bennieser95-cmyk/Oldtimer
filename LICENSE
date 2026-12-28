@@ -1,0 +1,40 @@
+Copyright (c) 2026 bennieser95-cmyk (Inhaber dieses GitHub-Kontos). Alle Rechte vorbehalten.
+
+EIGENTUM
+Der Quellcode, die Texte, die Gestaltung und alle weiteren Inhalte dieses Repositorys
+(„Werk“) sind Eigentum des Rechteinhabers. Das Repository ist öffentlich einsehbar.
+Es ist keine Open-Source-Software. Mit der Veröffentlichung werden keine Rechte eingeräumt.
+
+NICHT ERLAUBT ohne vorherige schriftliche Zustimmung des Rechteinhabers ist es, das Werk
+ganz oder in Teilen
+  - zu verändern, zu bearbeiten oder darauf aufbauende Werke zu erstellen,
+  - zu kopieren, zu verbreiten, zu veröffentlichen oder öffentlich zugänglich zu machen,
+  - zu benutzen, zu betreiben, zu verkaufen, zu vermieten oder unterzulizenzieren,
+  - unter eigenem oder fremdem Namen auszugeben,
+  - zum Trainieren von KI-Modellen zu verwenden.
+
+AUSNAHMEN
+Unberührt bleiben gesetzlich zwingend erlaubte Nutzungen und die Rechte, die andere
+GitHub-Nutzer nach den Nutzungsbedingungen von GitHub haben (Ansehen und Forken
+innerhalb von GitHub).
+
+INHALTE DRITTER
+Diese Lizenz gilt nicht für Inhalte Dritter. Für sie gelten deren eigene Lizenzen, zum Beispiel:
+  - Schriften: OFL.txt in apps/mobile/assets/fonts und apps/web/src/server/mappe/schrift
+  - Demo-Fotos: apps/web/scripts/demo-bilder/QUELLEN.md
+  - Programmbibliotheken: die Lizenzen der jeweiligen Pakete
+
+KEINE GEWÄHR
+Das Werk wird ohne jede Gewähr gezeigt. Eine Haftung ist ausgeschlossen, soweit das
+Gesetz es zulässt.
+
+Der Rechteinhaber behält sich bei Verstößen alle rechtlichen Schritte vor.
+
+------------------------------------------------------------------------------------------
+English summary (the German text prevails)
+
+Copyright (c) 2026 bennieser95-cmyk. All rights reserved. This repository is publicly
+visible but is NOT open source. No permission is granted to use, copy, modify, distribute,
+publish, sublicense or sell any part of it, or to use it for training AI models, without
+prior written consent. Rights granted by mandatory law, by GitHub's Terms of Service and by
+third-party licenses remain unaffected. The owner reserves the right to take legal action.

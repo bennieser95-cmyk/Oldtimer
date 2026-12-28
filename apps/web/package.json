@@ -1,0 +1,50 @@
+{
+  "name": "web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/lokal.ts dev",
+    "build": "next build",
+    "start": "node scripts/lokal.ts start",
+    "demo": "node scripts/demo.ts",
+    "migrate": "node scripts/migrieren.ts",
+    "db:generate": "drizzle-kit generate",
+    "test": "vitest run --config tests/api/vitest.config.ts",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@better-auth/expo": "1.7.32",
+    "@oldtimer/shared": "workspace:*",
+    "@tanstack/react-query": "5.109.0",
+    "@tesseract.js-data/deu": "1.0.0",
+    "better-auth": "1.7.32",
+    "drizzle-orm": "0.45.4",
+    "lucide-react": "1.96.0",
+    "next": "16.5.3",
+    "pdfkit": "0.21.0",
+    "pg": "8.23.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "sharp": "0.35.6",
+    "tesseract.js": "7.0.0",
+    "toqr": "0.1.1",
+    "yazl": "3.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^24",
+    "@types/pdfkit": "*",
+    "@types/pg": "*",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/yazl": "^3.3.1",
+    "drizzle-kit": "0.31.11",
+    "embedded-postgres": "17.12.0-beta.19",
+    "tailwindcss": "4.3.3",
+    "typescript": "~6.0.3",
+    "vitest": "5.1.2"
+  }
+}
