@@ -59,4 +59,9 @@ pnpm --filter web start
 
 ## Lizenz
 
-Alle Rechte vorbehalten. Der Code ist einsehbar, aber keine Open-Source-Software: Ändern, Kopieren und Benutzen sind ohne schriftliche Zustimmung nicht erlaubt. Einzelheiten stehen in [LICENSE](LICENSE).
+Alle Rechte vorbehalten, keine Open-Source-Software. Du willst den Code für ein eigenes Projekt kopieren und anpassen? Das geht, aber frag vorher:
+
+1. [Anfrage auf GitHub stellen](https://github.com/bennieser95-cmyk/Oldtimer/issues/new?title=Anfrage:%20eigenes%20Projekt) und kurz schreiben, was du vorhast.
+2. Auf das schriftliche Okay im Issue warten. Ohne Okay ist es nicht erlaubt.
+
+Das Original in diesem Repository bleibt unverändert. Einzelheiten stehen in [LICENSE](LICENSE).

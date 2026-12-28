@@ -3,15 +3,39 @@ Copyright (c) 2026 bennieser95-cmyk (Inhaber dieses GitHub-Kontos). Alle Rechte 
 EIGENTUM
 Der Quellcode, die Texte, die Gestaltung und alle weiteren Inhalte dieses Repositorys
 („Werk“) sind Eigentum des Rechteinhabers. Das Repository ist öffentlich einsehbar.
-Es ist keine Open-Source-Software. Mit der Veröffentlichung werden keine Rechte eingeräumt.
+Es ist keine Open-Source-Software. Die Veröffentlichung allein
+räumt keine Rechte ein.
 
-NICHT ERLAUBT ohne vorherige schriftliche Zustimmung des Rechteinhabers ist es, das Werk
-ganz oder in Teilen
-  - zu verändern, zu bearbeiten oder darauf aufbauende Werke zu erstellen,
-  - zu kopieren, zu verbreiten, zu veröffentlichen oder öffentlich zugänglich zu machen,
-  - zu benutzen, zu betreiben, zu verkaufen, zu vermieten oder unterzulizenzieren,
-  - unter eigenem oder fremdem Namen auszugeben,
-  - zum Trainieren von KI-Modellen zu verwenden.
+DAS ORIGINAL BLEIBT UNVERÄNDERT
+Dieses Repository und das darin enthaltene Original darf nur der Rechteinhaber ändern.
+
+EIGENE PROJEKTE: ERST FRAGEN, DANN LOSLEGEN
+Du möchtest den Code kopieren, für dich anpassen und ein eigenes Projekt daraus machen?
+Das ist möglich, aber erst, wenn der Rechteinhaber zugestimmt hat. So geht es:
+  1. Stelle eine Anfrage auf GitHub (Issue in diesem Repository):
+     https://github.com/bennieser95-cmyk/Oldtimer/issues/new?title=Anfrage:%20eigenes%20Projekt
+  2. Schreibe kurz, wer du bist, was du vorhast und ob du es veröffentlichen oder damit
+     Geld verdienen möchtest.
+  3. Warte auf das ausdrückliche schriftliche Okay des Rechteinhabers in diesem Issue.
+     Keine Antwort bedeutet: nicht erlaubt.
+
+Mit dem Okay darfst du den Code für das beschriebene Projekt kopieren, verändern und
+benutzen. Dabei gilt, wenn im Okay nichts anderes steht:
+  - Es gilt nur für dich und nur für das beschriebene Projekt.
+  - Veröffentlichen, Weitergeben, Verkaufen und jede andere geschäftliche Nutzung sind
+    nur erlaubt, wenn das Okay sie ausdrücklich nennt.
+  - Dein Projekt nennt das Original mit Link und enthält diese Lizenzdatei.
+  - Dein Projekt trägt einen eigenen Namen und erweckt nicht den Eindruck, das Original
+    zu sein oder vom Rechteinhaber zu stammen.
+  - Die Rechte am Original bleiben beim Rechteinhaber.
+  - Bei einem Verstoß gegen diese Bedingungen endet die Erlaubnis.
+
+OHNE DIESES OKAY NICHT ERLAUBT ist es, das Werk ganz oder in Teilen zu kopieren, zu
+verändern, zu benutzen, zu betreiben, zu verbreiten, zu veröffentlichen, zu verkaufen,
+zu vermieten oder unterzulizenzieren.
+
+In keinem Fall erlaubt ist es, das Werk als eigenes auszugeben oder zum Trainieren von
+KI-Modellen zu verwenden.
 
 AUSNAHMEN
 Unberührt bleiben gesetzlich zwingend erlaubte Nutzungen und die Rechte, die andere
@@ -34,7 +58,12 @@ Der Rechteinhaber behält sich bei Verstößen alle rechtlichen Schritte vor.
 English summary (the German text prevails)
 
 Copyright (c) 2026 bennieser95-cmyk. All rights reserved. This repository is publicly
-visible but is NOT open source. No permission is granted to use, copy, modify, distribute,
-publish, sublicense or sell any part of it, or to use it for training AI models, without
-prior written consent. Rights granted by mandatory law, by GitHub's Terms of Service and by
-third-party licenses remain unaffected. The owner reserves the right to take legal action.
+visible but is NOT open source. The original may only be changed by the owner. You may copy
+and adapt the code for your own project only after asking first and receiving the owner's
+explicit written approval in a GitHub issue:
+https://github.com/bennieser95-cmyk/Oldtimer/issues/new?title=Request:%20own%20project
+No answer means no permission. Publishing, distributing, selling or any commercial use must
+be named in that approval. Your project must credit and link the original, include this file
+and use its own name. AI training is never permitted. Rights granted by mandatory law, by
+GitHub's Terms of Service and by third-party licenses remain unaffected. The owner reserves
+the right to take legal action.
