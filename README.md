@@ -59,9 +59,12 @@ pnpm --filter web start
 
 ## Lizenz
 
-Alle Rechte vorbehalten, keine Open-Source-Software. Du willst den Code für ein eigenes Projekt kopieren und anpassen? Das geht, aber frag vorher:
+Der Quellcode ist einsehbar, aber nicht Open Source. Alle Rechte vorbehalten.
 
-1. [Anfrage auf GitHub stellen](https://github.com/bennieser95-cmyk/Oldtimer/issues/new?title=Anfrage:%20eigenes%20Projekt) und kurz schreiben, was du vorhast.
-2. Auf das schriftliche Okay im Issue warten. Ohne Okay ist es nicht erlaubt.
+| Vorhaben | Erlaubt? |
+| --- | --- |
+| Privat benutzen und für dich selbst ändern | Ja, ohne Anfrage |
+| Veröffentlichen, weitergeben oder geschäftlich benutzen | Nur mit schriftlicher Zustimmung, [hier anfragen](https://github.com/bennieser95-cmyk/Oldtimer/issues/new?title=Lizenzanfrage) |
+| Ein Konkurrenzprodukt daraus machen | Nein |
 
-Das Original in diesem Repository bleibt unverändert. Einzelheiten stehen in [LICENSE](LICENSE).
+Verbindlich ist der Text in [LICENSE](LICENSE).

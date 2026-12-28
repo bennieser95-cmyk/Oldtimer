@@ -1,69 +1,164 @@
+OLDTIMER-LIZENZ (QUELLCODE EINSEHBAR)
+Version 1.0, Dezember 2026
+
 Copyright (c) 2026 bennieser95-cmyk (Inhaber dieses GitHub-Kontos). Alle Rechte vorbehalten.
 
-EIGENTUM
-Der Quellcode, die Texte, die Gestaltung und alle weiteren Inhalte dieses Repositorys
-(„Werk“) sind Eigentum des Rechteinhabers. Das Repository ist öffentlich einsehbar.
-Es ist keine Open-Source-Software. Die Veröffentlichung allein
-räumt keine Rechte ein.
+Kurzfassung (nicht Teil der Lizenz, verbindlich sind die Ziffern 1 bis 13):
+  Privat benutzen und für sich ändern:                    erlaubt, ohne Anfrage
+  Veröffentlichen, weitergeben, geschäftlich benutzen:    nur mit schriftlicher Zustimmung
+  Konkurrenzprodukt daraus machen:                        verboten
 
-DAS ORIGINAL BLEIBT UNVERÄNDERT
-Dieses Repository und das darin enthaltene Original darf nur der Rechteinhaber ändern.
 
-EIGENE PROJEKTE: ERST FRAGEN, DANN LOSLEGEN
-Du möchtest den Code kopieren, für dich anpassen und ein eigenes Projekt daraus machen?
-Das ist möglich, aber erst, wenn der Rechteinhaber zugestimmt hat. So geht es:
-  1. Stelle eine Anfrage auf GitHub (Issue in diesem Repository):
-     https://github.com/bennieser95-cmyk/Oldtimer/issues/new?title=Anfrage:%20eigenes%20Projekt
-  2. Schreibe kurz, wer du bist, was du vorhast und ob du es veröffentlichen oder damit
-     Geld verdienen möchtest.
-  3. Warte auf das ausdrückliche schriftliche Okay des Rechteinhabers in diesem Issue.
-     Keine Antwort bedeutet: nicht erlaubt.
+1. ZUSTIMMUNG
 
-Mit dem Okay darfst du den Code für das beschriebene Projekt kopieren, verändern und
-benutzen. Dabei gilt, wenn im Okay nichts anderes steht:
-  - Es gilt nur für dich und nur für das beschriebene Projekt.
-  - Veröffentlichen, Weitergeben, Verkaufen und jede andere geschäftliche Nutzung sind
-    nur erlaubt, wenn das Okay sie ausdrücklich nennt.
-  - Dein Projekt nennt das Original mit Link und enthält diese Lizenzdatei.
-  - Dein Projekt trägt einen eigenen Namen und erweckt nicht den Eindruck, das Original
-    zu sein oder vom Rechteinhaber zu stammen.
-  - Die Rechte am Original bleiben beim Rechteinhaber.
-  - Bei einem Verstoß gegen diese Bedingungen endet die Erlaubnis.
+Wer die Software benutzt, kopiert oder verändert, erkennt diese Lizenz an. Wer mit ihr
+nicht einverstanden ist, darf die Software nicht benutzen, kopieren oder verändern.
 
-OHNE DIESES OKAY NICHT ERLAUBT ist es, das Werk ganz oder in Teilen zu kopieren, zu
-verändern, zu benutzen, zu betreiben, zu verbreiten, zu veröffentlichen, zu verkaufen,
-zu vermieten oder unterzulizenzieren.
 
-In keinem Fall erlaubt ist es, das Werk als eigenes auszugeben oder zum Trainieren von
-KI-Modellen zu verwenden.
+2. BEGRIFFE
 
-AUSNAHMEN
-Unberührt bleiben gesetzlich zwingend erlaubte Nutzungen und die Rechte, die andere
-GitHub-Nutzer nach den Nutzungsbedingungen von GitHub haben (Ansehen und Forken
-innerhalb von GitHub).
+„Lizenzgeber“ ist der oben genannte Inhaber der Rechte.
 
-INHALTE DRITTER
-Diese Lizenz gilt nicht für Inhalte Dritter. Für sie gelten deren eigene Lizenzen, zum Beispiel:
-  - Schriften: OFL.txt in apps/mobile/assets/fonts und apps/web/src/server/mappe/schrift
-  - Demo-Fotos: apps/web/scripts/demo-bilder/QUELLEN.md
-  - Programmbibliotheken: die Lizenzen der jeweiligen Pakete
+„Software“ ist der Inhalt dieses Repositorys in jeder veröffentlichten Fassung, ganz oder
+in Teilen: Quellcode, Programme, Texte, Gestaltung und Dokumentation, mit Ausnahme der
+Inhalte Dritter nach Ziffer 9.
 
-KEINE GEWÄHR
-Das Werk wird ohne jede Gewähr gezeigt. Eine Haftung ist ausgeschlossen, soweit das
-Gesetz es zulässt.
+„Du“ ist jede natürliche oder juristische Person, die Rechte aus dieser Lizenz ausübt.
 
-Der Rechteinhaber behält sich bei Verstößen alle rechtlichen Schritte vor.
+„Privater Gebrauch“ ist die Benutzung durch eine natürliche Person für sich selbst und ihren
+Haushalt, zum Beispiel zum Lernen, zum Ausprobieren, als Hobby oder zur Verwaltung der
+eigenen Fahrzeuge, ohne dass damit unmittelbar oder mittelbar Einnahmen erzielt werden
+oder erzielt werden sollen.
+
+„Geschäftlicher Gebrauch“ ist jeder andere Gebrauch, insbesondere durch oder für ein
+Unternehmen, einen Selbständigen oder eine Organisation, der Verkauf, die Vermietung, das
+Anbieten als Dienst sowie die Finanzierung durch Werbung oder Spenden.
+
+„Konkurrenzprodukt“ ist jedes Produkt und jeder Dienst, kostenlos oder bezahlt, der anderen
+angeboten wird und die Software ersetzt oder gleiche oder im Wesentlichen ähnliche
+Funktionen bietet.
+
+
+3. ERLAUBTER PRIVATER GEBRAUCH
+
+Der Lizenzgeber räumt dir ein einfaches, kostenloses, nicht übertragbares und nicht
+unterlizenzierbares Recht ein, die Software für den privaten Gebrauch
+  a) herunterzuladen und zu kopieren,
+  b) zu übersetzen, zu installieren und auszuführen,
+  c) zu verändern und eigene Fassungen daraus zu erstellen.
+
+Eine Anfrage ist dafür nicht nötig. Das Recht besteht nur, solange du diese Lizenz einhältst.
+
+
+4. EINSCHRÄNKUNGEN
+
+Ohne vorherige schriftliche Zustimmung des Lizenzgebers darfst du die Software und
+veränderte Fassungen davon nicht
+  a) veröffentlichen oder öffentlich zugänglich machen,
+  b) an Dritte weitergeben, verkaufen, vermieten, verleihen oder unterlizenzieren,
+  c) Dritten als Dienst bereitstellen,
+  d) geschäftlich gebrauchen.
+
+Nicht erlaubt ist es außerdem,
+  e) aus der Software ein Konkurrenzprodukt zu machen oder sie dafür zu verwenden,
+  f) die Software als eigenes Werk auszugeben,
+  g) Hinweise auf Urheber, Rechte und Lizenz zu entfernen, zu ändern oder zu verdecken,
+  h) die Software zum Trainieren von KI-Modellen zu verwenden.
+
+
+5. ZUSTIMMUNG FÜR VERÖFFENTLICHUNG, WEITERGABE UND GESCHÄFTLICHEN GEBRAUCH
+
+Für die Fälle der Ziffer 4 Buchstaben a bis d kannst du eine Zustimmung anfragen:
+https://github.com/bennieser95-cmyk/Oldtimer/issues/new?title=Lizenzanfrage
+
+Die Anfrage nennt, wer du bist, was du vorhast und ob damit Geld verdient werden soll.
+Die Zustimmung gilt nur, wenn der Lizenzgeber sie ausdrücklich und schriftlich erteilt, und
+nur in dem Umfang, den sie nennt. Eine Antwort im Issue genügt. Schweigen ist keine
+Zustimmung. Der Lizenzgeber kann eine Anfrage ohne Angabe von Gründen ablehnen oder die
+Zustimmung von Bedingungen abhängig machen, zum Beispiel von einer Vergütung.
+
+
+6. HINWEISE
+
+Jede Kopie muss diese Lizenz und den Urheberhinweis unverändert enthalten. Wird eine
+veränderte Fassung mit Zustimmung weitergegeben, muss sie außerdem deutlich angeben, dass
+sie verändert wurde, das Original mit Link nennen und einen eigenen Namen tragen.
+
+
+7. DAS ORIGINAL UND BEITRÄGE
+
+Das Original in diesem Repository ändert nur der Lizenzgeber. Du darfst Änderungen
+vorschlagen, zum Beispiel als Pull Request. Mit dem Einreichen versicherst du, dass du die
+Rechte an deinem Beitrag hast, und räumst dem Lizenzgeber ein einfaches, kostenloses,
+weltweites, unbefristetes, übertragbares und unterlizenzierbares Recht ein, ihn in jeder
+Form zu benutzen, zu verändern und zu verwerten, auch geschäftlich.
+
+
+8. MARKEN UND NAMEN
+
+Diese Lizenz gibt dir kein Recht an Namen, Logos und Marken des Lizenzgebers. Du darfst
+nicht den Eindruck erwecken, dein Projekt stamme vom Lizenzgeber oder werde von ihm
+unterstützt.
+
+
+9. INHALTE DRITTER
+
+Für Inhalte Dritter gelten nur deren eigene Lizenzen. Das sind insbesondere
+  - Schriften: OFL.txt in apps/mobile/assets/fonts und apps/web/src/server/mappe/schrift,
+  - Demo-Fotos: apps/web/scripts/demo-bilder/QUELLEN.md,
+  - Programmbibliotheken: die Lizenzen der jeweiligen Pakete.
+
+
+10. KEINE WEITEREN RECHTE
+
+Alle Rechte, die diese Lizenz nicht ausdrücklich einräumt, bleiben beim Lizenzgeber.
+Unberührt bleiben gesetzlich zwingende Rechte sowie die Rechte, die andere Nutzer von GitHub
+nach den Nutzungsbedingungen von GitHub an öffentlichen Repositorys haben, insbesondere das
+Ansehen und Forken innerhalb von GitHub.
+
+
+11. VERSTÖSSE
+
+Verstößt du gegen diese Lizenz, enden deine Rechte daraus automatisch. Weist dich der
+Lizenzgeber auf den ersten Verstoß hin und stellst du ihn innerhalb von 30 Tagen vollständig
+ab, leben deine Rechte wieder auf. Bei einem weiteren Verstoß enden sie endgültig. Enden die
+Rechte, darfst du die Software nicht weiter benutzen und musst alle Kopien löschen.
+
+Der Lizenzgeber behält sich bei jedem Verstoß alle rechtlichen Schritte vor, insbesondere
+Ansprüche auf Unterlassung, Beseitigung und Schadensersatz.
+
+
+12. GEWÄHRLEISTUNG UND HAFTUNG
+
+Die Software wird kostenlos und so bereitgestellt, wie sie ist. Der Lizenzgeber sichert keine
+bestimmten Eigenschaften, keine Fehlerfreiheit und keine Eignung für einen bestimmten Zweck
+zu. Er haftet nur bei Vorsatz und grober Fahrlässigkeit, bei arglistig verschwiegenen
+Mängeln, bei Verletzung von Leben, Körper oder Gesundheit und soweit das Gesetz eine Haftung
+zwingend vorschreibt. Jede weitere Haftung ist ausgeschlossen.
+
+
+13. SCHLUSSBESTIMMUNGEN
+
+Es gilt deutsches Recht unter Ausschluss des UN-Kaufrechts. Zwingende Vorschriften zum Schutz
+von Verbrauchern in deren Wohnsitzland bleiben unberührt. Ist eine Bestimmung unwirksam,
+bleiben die übrigen wirksam. Maßgeblich ist der deutsche Text.
+
 
 ------------------------------------------------------------------------------------------
-English summary (the German text prevails)
+ENGLISH SUMMARY (for information only, the German text above prevails)
 
-Copyright (c) 2026 bennieser95-cmyk. All rights reserved. This repository is publicly
-visible but is NOT open source. The original may only be changed by the owner. You may copy
-and adapt the code for your own project only after asking first and receiving the owner's
-explicit written approval in a GitHub issue:
-https://github.com/bennieser95-cmyk/Oldtimer/issues/new?title=Request:%20own%20project
-No answer means no permission. Publishing, distributing, selling or any commercial use must
-be named in that approval. Your project must credit and link the original, include this file
-and use its own name. AI training is never permitted. Rights granted by mandatory law, by
-GitHub's Terms of Service and by third-party licenses remain unaffected. The owner reserves
-the right to take legal action.
+Copyright (c) 2026 bennieser95-cmyk. All rights reserved. This software is source-available,
+not open source.
+
+- Private use: You may download, run and modify the software for your own personal,
+  non-commercial use, free of charge and without asking.
+- Permission required: You may not publish, distribute, sell, rent, sublicense, host for
+  others or commercially use the software or modified versions without the licensor's prior
+  written consent. Request it at
+  https://github.com/bennieser95-cmyk/Oldtimer/issues/new?title=License%20request
+  Silence is not consent.
+- Prohibited: building a competing product or service, whether free or paid; passing the
+  software off as your own; removing notices; training AI models.
+- Third-party content remains under its own licenses. GitHub's Terms of Service and mandatory
+  statutory rights remain unaffected.
+- Violations terminate your rights. The licensor reserves the right to take legal action.
