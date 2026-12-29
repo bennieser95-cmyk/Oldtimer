@@ -5,6 +5,7 @@ import {
   RADIUS, TEXTE, anstehend, datumText, fahrzeugAmpel, heuteIso, offeneAufgaben, pruefpunkte, tageBis, ueberfaellig, zahlText,
   type Fahrzeug,
 } from "@oldtimer/shared";
+import { fehlerText } from "@oldtimer/shared/formular";
 import { useAufgaben, useFahrzeuge, useTermine } from "@oldtimer/shared/hooks";
 import { Bildschirm } from "@/components/bildschirm";
 import { useGewaehlt } from "@/components/fahrzeug/gewaehlt";
@@ -62,6 +63,9 @@ export default function Start() {
             termine={(termine.data ?? []).filter((t) => t.fahrzeugId === f.id)}
             aufgaben={(aufgaben.data ?? []).filter((a) => a.fahrzeugId === f.id)}
             termineDa={!!termine.data}
+            // Ohne die Aufgaben fehlte sonst still ein Teil von „Überfällig“.
+            fehler={[termine, aufgaben].find((x) => x.isError && !x.data)?.error}
+            erneut={neuLaden}
           />
         </>
       )}
@@ -69,8 +73,8 @@ export default function Start() {
   );
 }
 
-function Inhalt({ f, termine, aufgaben, termineDa }: {
-  f: Fahrzeug; termineDa: boolean;
+function Inhalt({ f, termine, aufgaben, termineDa, fehler, erneut }: {
+  f: Fahrzeug; termineDa: boolean; fehler: unknown; erneut: () => unknown;
   termine: NonNullable<ReturnType<typeof useTermine>["data"]>; aufgaben: NonNullable<ReturnType<typeof useAufgaben>["data"]>;
 }) {
   const router = useRouter(), farben = useFarben(), neu = useNeu();
@@ -122,7 +126,12 @@ function Inhalt({ f, termine, aufgaben, termineDa }: {
             </Pressable>
           </View>
 
-          {!termineDa ? (
+          {fehler ? (
+            <Karte style={s.termin}>
+              <Txt art="klein" farbe="faellig" accessibilityLiveRegion="polite">{fehlerText(fehler)}</Txt>
+              <Knopf art="neben" onPress={() => { void erneut(); }}>Erneut versuchen</Knopf>
+            </Karte>
+          ) : !termineDa ? (
             <Skeleton style={s.fuellt} />
           ) : (
             <Pressable

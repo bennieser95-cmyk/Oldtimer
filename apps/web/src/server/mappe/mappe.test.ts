@@ -1,5 +1,6 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
+import { inflateSync } from "node:zlib";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import type { Aufgabe, Dokument, Fahrzeug, Kosten, Tankung, Termin } from "@oldtimer/shared";
@@ -26,6 +27,68 @@ const seiten = (pdf: Buffer) => pdf.toString("latin1").match(/\/Type \/Page\b/g)
 const speichern = (name: string, pdf: Buffer) => process.env.MAPPE_AUS && writeFileSync(path.join(process.env.MAPPE_AUS, name), pdf);
 const bild = async (breite: number, hoehe: number, farbe: string) => ({
   daten: await sharp({ create: { width: breite, height: hoehe, channels: 3, background: farbe } }).webp().toBuffer(),
+});
+
+/** Liest den Text aus dem PDF: Glyphen-Nummern über die ToUnicode-Tabellen von pdfkit zurückübersetzen. */
+function pdfText(pdf: Buffer): string {
+  const roh = pdf.toString("latin1");
+  const objekte = new Map([...roh.matchAll(/(\d+) 0 obj\n([\s\S]*?)\nendobj/g)].map((m) => [m[1]!, m[2]!]));
+  const strom = (o: string) => {
+    const [, kopf, daten] = o.match(/^([\s\S]*?)stream\n([\s\S]*)\nendstream$/) ?? [];
+    return kopf?.includes("FlateDecode") && !kopf.includes("/Image") ? inflateSync(Buffer.from(daten!, "latin1")).toString("latin1") : "";
+  };
+  const tabellen = new Map<string, string[]>();
+  for (const [, name, nr] of roh.matchAll(/\/(F\d+) (\d+) 0 R/g)) {
+    const cmap = strom(objekte.get(objekte.get(nr!)!.match(/\/ToUnicode (\d+) 0 R/)![1]!)!);
+    const liste = cmap.match(/\[([^\]]*)\]/)![1]!.match(/<[0-9a-f ]*>/g)!;
+    tabellen.set(name!, liste.map((h) => String.fromCharCode(...(h.match(/[0-9a-f]{4}/g) ?? []).map((c) => parseInt(c, 16)))));
+  }
+  const zeilen: string[] = [];
+  for (const o of objekte.values()) {
+    for (const [, block] of strom(o).matchAll(/BT\n([\s\S]*?)\nET/g)) {
+      const tabelle = tabellen.get(block!.match(/\/(F\d+) /)![1]!)!;
+      zeilen.push([...block!.matchAll(/<([0-9a-f]+)>/g)].flatMap((m) => m[1]!.match(/.{4}/g)!).map((g) => tabelle[parseInt(g, 16)]).join(""));
+    }
+  }
+  return zeilen.join("\n");
+}
+const textMit = async (notizen: string) => pdfText(await mappeErzeugen({ fahrzeug: { ...leer, notizen }, ...nichts }));
+
+describe("Zeichen, die die Schrift nicht kann", () => {
+  it.each([
+    ["Auto-Emoji", "🚗", "□"],
+    ["Familie (ZWJ-Folge)", "👨‍👩‍👧", "□"],
+    ["Hautton", "👍🏽", "□"],
+    ["Flagge", "🇩🇪", "□"],
+    ["Herz mit Variantenauswahl", "❤️", "□"],
+    ["Keycap", "1️⃣", "□"],
+    ["Chinesisch", "保时捷", "□□□"],
+    ["Arabisch", "بورش", "□□□□"],
+  ])("%s wird zu sichtbaren Platzhaltern", async (_, eingabe, erwartet) => {
+    const text = await textMit(`vor ${eingabe} nach`);
+    expect(text.split("\n")).toContain(`vor ${erwartet} nach`);
+    expect(text).not.toContain("?");
+    expect(text).toContain("□ steht für Zeichen");
+  });
+
+  it("lässt normalen Text und echte Fragezeichen stehen, ohne Hinweis", async () => {
+    // Zerlegtes é, BOM und Nullbreite-Leerzeichen sind kein Grund für einen Platzhalter.
+    const text = await textMit("Läuft die Ölpumpe? Größe, cafe\u0301\uFEFF\u200B, 1\u202F000\u00A0km");
+    expect(text.split("\n")).toContain("Läuft die Ölpumpe? Größe, café, 1 000\u00A0km");
+    expect(text).not.toContain("□");
+  });
+
+  it("bereinigt auch Titelseite, Fußzeile und Tabellen", async () => {
+    const pdf = await mappeErzeugen({
+      ...nichts,
+      fahrzeug: { ...leer, marke: "保时捷", kennzeichen: "M 🚗" },
+      dokumente: reihe<Dokument>(1, () => ({ titel: "Gutachten 🇩🇪", art: "rechnung", dateiname: "بورش.pdf", mime: "application/pdf", groesse: 1 })),
+    });
+    speichern("zeichen.pdf", pdf);
+    const zeilen = pdfText(pdf).split("\n");
+    expect(zeilen).toEqual(expect.arrayContaining(["□□□", "M □", "Gutachten □", "□□□□.pdf", "□□□ 911 Carrera 3.2 · M □"]));
+    expect(zeilen.join()).not.toContain("?");
+  });
 });
 
 describe("Fahrzeugmappe", () => {

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { FileText, Folder, Image as Bildsymbol, Pencil, Upload } from "lucide-react";
-import { datumText, DOKUMENT_MIMES, heuteIso, MAX_DOKUMENT_BYTES, TEXTE, zahlText, type Dokument, type Fahrzeug } from "@oldtimer/shared";
+import { ApiFehler, datumText, DOKUMENT_MIMES, FRIST, heuteIso, mitFrist, MAX_DOKUMENT_BYTES, TEXTE, zahlText, type Dokument, type Fahrzeug } from "@oldtimer/shared";
 import { useApi, useDokumentAendern, useDokumente, useDokumentNeu, useEintragLoeschen } from "@oldtimer/shared/hooks";
 import { useFormular } from "@oldtimer/shared/formular";
 import { hinweis } from "@oldtimer/shared/hinweis";
@@ -64,14 +64,18 @@ export function DokumenteBereich({ fahrzeug }: { fahrzeug: Fahrzeug }) {
   async function oeffnen(dok: Dokument) {
     const tab = window.open("", "_blank");
     try {
-      const r = await fetch(api.dokumentUrl(dok.id));
-      if (!r.ok) throw new Error();
-      const adresse = URL.createObjectURL(await r.blob());
+      // Die Frist gilt auch für das Lesen des Inhalts.
+      const inhalt = await mitFrist(FRIST.lang, async (signal) => {
+        const r = await fetch(api.dokumentUrl(dok.id), { signal });
+        if (!r.ok) throw new Error();
+        return r.blob();
+      });
+      const adresse = URL.createObjectURL(inhalt);
       if (tab) tab.location.href = adresse;
       else location.href = api.dokumentUrl(dok.id);
-    } catch {
+    } catch (e) {
       tab?.close();
-      hinweis("Die Datei konnte nicht geöffnet werden.", "fehler");
+      hinweis(e instanceof ApiFehler ? e.message : "Die Datei konnte nicht geöffnet werden.", "fehler");
     }
   }
 

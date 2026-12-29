@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarDays, CarFront, ChevronRight, Droplets, ListChecks, Plus, Route } from "lucide-react";
+import { CalendarDays, CarFront, ChevronRight, Droplets, ListChecks, Plus, RotateCw, Route } from "lucide-react";
 import {
   anstehend, datumText, durchschnittsverbrauch, gruss, heuteIso, offeneAufgaben, pruefpunkte, tageBis, TEXTE, ueberfaellig, zahlText,
   type Aufgabe, type Fahrzeug, type Termin,
@@ -35,10 +35,10 @@ const Wert = ({ zahl, einheit }: { zahl: string; einheit?: string }) => (
 function Begruessung() {
   // Auf dem Server läuft noch keine Sitzung, dort steht also immer der Platzhalter. So weicht die Uhrzeit nie ab.
   const { data, isPending } = authClient.useSession();
-  if (isPending) return <Skeleton className="mb-6 h-16 w-64" />;
+  if (isPending) return <Skeleton className="mb-6 h-16 w-64 max-w-full" />;
   return (
-    <h1 className="mb-6 text-titel break-words lg:text-anzeige">
-      <span className="block text-text2">{gruss(new Date().getHours())},</span>
+    <h1 className="mb-6 text-titel wrap-anywhere lg:text-anzeige">
+      <span className="block text-text2">{gruss(new Date().getHours())}{data && ","}</span>
       {data?.user.name}
     </h1>
   );
@@ -83,7 +83,8 @@ function Inhalt({ autos }: { autos: Fahrzeug[] }) {
   }
 
   return (
-    <>
+    // Unter 15rem (sehr große Schrift am Handy) steht alles untereinander.
+    <div className="@container">
       {autos.length > 1 && (
         <div role="group" aria-label="Fahrzeug wählen" className="mb-4 flex flex-wrap gap-2">
           {autos.map((a) => <Chip key={a.id} aktiv={a.id === f.id} onClick={() => waehlen(a.id)}>{a.marke} {a.modell}</Chip>)}
@@ -91,20 +92,29 @@ function Inhalt({ autos }: { autos: Fahrzeug[] }) {
       )}
 
       {/* Schmal wie in Konzept.jpg: Balken neben den Werten, darunter das Foto. Breit: Foto, Balken, Werte. */}
-      <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_6rem_20rem]">
-        <Balkenanzeige prozent={f.tankstandPct} titel="Tank" className="lg:col-start-2 lg:row-start-1" />
+      <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-4 @max-[15rem]:grid-cols-1 lg:grid-cols-[minmax(0,1fr)_6rem_20rem]">
+        <Balkenanzeige prozent={f.tankstandPct} titel="Tank" className="@max-[15rem]:justify-self-center lg:col-start-2 lg:row-start-1" />
         <div className="flex min-w-0 flex-col gap-4 lg:col-start-3 lg:row-start-1">
-          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 gap-3 @max-[15rem]:grid-cols-1 sm:gap-4">
             <Wertkarte symbol={Route} wert={<Wert zahl={zahlText(f.kmStand)} einheit="km" />} titel="Kilometer" className="max-sm:!p-4" />
             <Wertkarte symbol={Droplets} wert={<Wert zahl={verbrauch == null ? "–" : zahlText(verbrauch, 1)} einheit={verbrauch == null ? undefined : "l/100 km"} />} titel="Verbrauch" className="max-sm:!p-4" />
           </div>
+          {tankungen.isError && !tankungen.data && (
+            <div role="alert" className="flex flex-wrap items-center justify-between gap-2">
+              <p className="min-w-0 text-klein text-faellig">Verbrauch konnte nicht geladen werden.</p>
+              <Knopf art="neben" symbol={RotateCw} onClick={() => tankungen.refetch()}>Erneut versuchen</Knopf>
+            </div>
+          )}
           <Karte className="lg:hidden">
             {termine.isPending ? <Skeleton className="h-12" /> : termine.isError && !termine.data ? (
-              <p className="text-klein text-faellig">Termine konnten nicht geladen werden.</p>
+              <div role="alert">
+                <p className="mb-2 text-klein text-faellig">Termine konnten nicht geladen werden.</p>
+                <Knopf art="neben" symbol={RotateCw} onClick={() => termine.refetch()}>Erneut versuchen</Knopf>
+              </div>
             ) : (
               <>
                 <p className="text-klein text-text2">{spaet ? "Überfälliger Termin" : "Nächster Termin"}</p>
-                <p className="font-semibold break-words">{termin?.titel ?? "Nichts geplant"}</p>
+                <p className="font-semibold wrap-break-word hyphens-auto">{termin?.titel ?? "Nichts geplant"}</p>
                 {termin && <p className={spaet ? "text-klein font-semibold text-faellig" : "text-klein text-text2"}>{datumText(termin.datum)}{spaet && `, ${seit(-tageBis(termin.datum))}`}</p>}
               </>
             )}
@@ -114,11 +124,11 @@ function Inhalt({ autos }: { autos: Fahrzeug[] }) {
             <Zustand fahrzeug={f} />
           </Karte>
         </div>
-        <div className="relative col-span-2 self-start lg:col-span-1 lg:self-stretch lg:col-start-1 lg:row-start-1">
+        <div className="relative col-span-2 self-start @max-[15rem]:col-span-1 lg:col-span-1 lg:self-stretch lg:col-start-1 lg:row-start-1">
           <Fahrzeugbild fahrzeug={f} sofort sizes="(min-width: 1024px) calc(100vw - 31rem), 100vw" className="aspect-[16/11] lg:aspect-auto lg:h-full" />
-          <KnopfLink href={`/garage/${f.id}`} prefetch art="pille" symbol={CarFront} className="absolute inset-x-4 bottom-4 mx-auto max-w-xs focus-visible:outline-auf-leiste">Zum Fahrzeug</KnopfLink>
+          <KnopfLink href={`/garage/${f.id}`} prefetch art="pille" symbol={CarFront} className="absolute inset-x-4 bottom-4 mx-auto max-w-xs focus-visible:outline-auf-leiste @max-[15rem]:static @max-[15rem]:mt-3 @max-[15rem]:flex @max-[15rem]:pr-3 @max-[15rem]:focus-visible:outline-text">Zum Fahrzeug</KnopfLink>
         </div>
-        <Karte className="col-span-2 lg:hidden">
+        <Karte className="col-span-2 @max-[15rem]:col-span-1 lg:hidden">
           <h2 className="mb-1 text-abschnitt">Zustand</h2>
           <Zustand fahrzeug={f} />
         </Karte>
@@ -128,7 +138,7 @@ function Inhalt({ autos }: { autos: Fahrzeug[] }) {
         <Aufgaben autos={autos} />
         <Termine autos={autos} q={termine} />
       </div>
-    </>
+    </div>
   );
 }
 
@@ -137,7 +147,7 @@ const Zustand = ({ fahrzeug }: { fahrzeug: Fahrzeug }) => (
     {pruefpunkte(fahrzeug).map((p) => (
       <li key={p.schluessel} className="py-2.5">
         <div className="flex flex-wrap items-center justify-between gap-x-3">
-          <span className="font-medium">{p.titel}</span>
+          <span className="min-w-0 font-medium wrap-break-word hyphens-auto">{p.titel}</span>
           <AmpelAnzeige ampel={p.ampel} />
         </div>
         <p className="text-klein text-text2">{p.hinweis}</p>
@@ -172,7 +182,7 @@ function Liste<T extends Aufgabe | Termin>({ q, eintraege, autos, faellig, leer,
             <li key={e.id}>
               <Link href={`/garage/${e.fahrzeugId}`} prefetch className="group flex min-h-14 items-center gap-3 rounded-feld py-2.5">
                 <span className="min-w-0 flex-1">
-                  <span className="block font-medium break-words group-hover:underline">{e.titel}</span>
+                  <span className="block font-medium wrap-break-word hyphens-auto group-hover:underline">{e.titel}</span>
                   <span className="block text-klein text-text2">
                     {auto && `${auto.marke} ${auto.modell}`}{"prioritaet" in e && `, Priorität ${TEXTE.prioritaet[e.prioritaet].toLowerCase()}`}
                   </span>
@@ -182,8 +192,8 @@ function Liste<T extends Aufgabe | Termin>({ q, eintraege, autos, faellig, leer,
                     </span>
                   )}
                 </span>
-                {zuSpaet && <AmpelAnzeige ampel="faellig" />}
-                <ChevronRight className="size-5 shrink-0 text-text2" aria-hidden="true" />
+                {zuSpaet && <AmpelAnzeige ampel="faellig" className="@max-[15rem]:!hidden" />}
+                <ChevronRight className="size-5 shrink-0 text-text2 @max-[15rem]:hidden" aria-hidden="true" />
               </Link>
             </li>
           );

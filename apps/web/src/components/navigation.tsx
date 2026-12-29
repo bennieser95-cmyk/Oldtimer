@@ -24,8 +24,8 @@ export function Navigation() {
         <Link href="/start" className="hidden justify-self-start rounded-pille lg:block"><Marke /></Link>
         <nav aria-label="Hauptbereiche" className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-sm rounded-pille bg-leiste p-1.5 text-auf-leiste shadow-lg lg:static lg:max-w-none lg:shadow-none">
           <ul className="flex justify-between lg:gap-1">
-            {ZIELE.map((z) => <li key={z.href}><Ziel {...z} aktiv={aktiv(z.href)} /></li>)}
-            <li className="lg:hidden"><Ziel {...KONTO} aktiv={aktiv(KONTO.href)} /></li>
+            {ZIELE.map((z) => <li key={z.href} className="min-w-0"><Ziel {...z} aktiv={aktiv(z.href)} /></li>)}
+            <li className="min-w-0 lg:hidden"><Ziel {...KONTO} aktiv={aktiv(KONTO.href)} /></li>
           </ul>
         </nav>
         <Link
@@ -43,7 +43,7 @@ export function Navigation() {
 function Ziel({ href, text, symbol: S, aktiv }: { href: string; text: string; symbol: LucideIcon; aktiv: boolean }) {
   return (
     <Link href={href} aria-current={aktiv ? "page" : undefined} className={kl("flex items-center rounded-pille transition-colors duration-150 focus-visible:outline-auf-leiste lg:pr-5", aktiv ? "lg:bg-auf-leiste/12" : "text-auf-leiste/70 hover:text-auf-leiste lg:hover:bg-auf-leiste/8")}>
-      <span className={kl("grid size-13 place-items-center rounded-pille transition-colors duration-150 lg:size-11", aktiv && "bg-akzent text-auf-akzent")}>
+      <span className={kl("grid aspect-square w-13 max-w-full place-items-center rounded-pille transition-colors duration-150 lg:size-11", aktiv && "bg-akzent text-auf-akzent")}>
         <S className="size-[22px] lg:size-5" aria-hidden="true" />
       </span>
       <span className={kl("sr-only text-klein font-semibold lg:not-sr-only", aktiv && "lg:pl-2.5")}>{text}</span>

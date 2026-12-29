@@ -6,14 +6,14 @@ import { kl } from "@/lib/klassen";
 export type KnopfArt = "haupt" | "neben" | "still" | "gefahr" | "pille";
 
 const BASIS =
-  "inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-pille text-klein font-semibold whitespace-nowrap " +
+  "inline-flex min-h-11 max-w-full shrink-0 items-center justify-center gap-2 rounded-pille text-center text-klein font-semibold " +
   "transition-[background-color,opacity,scale] duration-150 not-disabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50";
 
 const ARTEN: Record<KnopfArt, string> = {
-  haupt: "bg-text px-5 text-hintergrund hover:bg-text/85",
-  neben: "bg-einsatz px-5 text-text hover:bg-linie",
-  still: "px-4 text-text hover:bg-flaeche2",
-  gefahr: "bg-faellig px-5 text-flaeche hover:bg-faellig/85",
+  haupt: "bg-text px-5 py-1.5 text-hintergrund hover:bg-text/85",
+  neben: "bg-einsatz px-5 py-1.5 text-text hover:bg-linie",
+  still: "px-4 py-1.5 text-text hover:bg-flaeche2",
+  gefahr: "bg-faellig px-5 py-1.5 text-flaeche hover:bg-faellig/85",
   pille: "min-h-14 bg-leiste p-1.5 pr-5 text-base text-auf-leiste hover:bg-leiste/90",
 };
 
@@ -36,15 +36,15 @@ function Inhalt({ art = "haupt", symbol: S, nurSymbol, laedt, children }: Gemein
         <span className="grid size-11 place-items-center rounded-pille bg-akzent text-auf-akzent">
           {Zeichen && <Zeichen className={kl("size-5", laedt && "animate-spin")} aria-hidden="true" />}
         </span>
-        <span className="flex-1 px-2 text-center">{children}</span>
-        <span className="flex -space-x-2.5" aria-hidden="true">
+        <span className="min-w-0 flex-1 px-2 text-center">{children}</span>
+        <span className="flex -space-x-2.5 @max-[15rem]:hidden" aria-hidden="true">
           <ChevronRight className="size-5 opacity-30" /><ChevronRight className="size-5 opacity-60" /><ChevronRight className="size-5" />
         </span>
       </>
     );
   return (
     <>
-      {Zeichen && <Zeichen className={kl("size-[18px]", laedt && "animate-spin")} aria-hidden="true" />}
+      {Zeichen && <Zeichen className={kl("size-[18px] shrink-0", laedt && "animate-spin")} aria-hidden="true" />}
       {nurSymbol ? <span className="sr-only">{children}</span> : children}
     </>
   );

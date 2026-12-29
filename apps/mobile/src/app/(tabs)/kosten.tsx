@@ -26,7 +26,7 @@ export default function Kosten() {
   const params: { fahrzeugId?: string } = auto ? { fahrzeugId: auto } : {};
   const neu = () => grenze.eintrag(auto, () => router.push({ pathname: "/formular/kosten", params }));
   const scannen = () => grenze.eintrag(auto, () => router.push({ pathname: "/formular/beleg", params }));
-  const fehlt = [kosten, tankungen].find((q) => q.isError && !q.data);
+  const fehlt = [kosten, tankungen, autos].find((q) => q.isError && !q.data);
 
   const meine = <T extends { fahrzeugId: string }>(l: T[]) => (auto ? l.filter((x) => x.fahrzeugId === auto) : l);
   const k = meine(kosten.data ?? []), t = meine(tankungen.data ?? []);
@@ -43,8 +43,8 @@ export default function Kosten() {
       <Kopf titel="Kosten" aktionen={<Knopf symbol={Plus} nurSymbol onPress={neu}>Kosten eintragen</Knopf>} />
       <Knopf art="neben" symbol={ScanText} onPress={scannen}>Beleg scannen</Knopf>
       {fehlt ? (
-        <Fehlerzustand fehler={fehlt.error} erneut={() => { void kosten.refetch(); void tankungen.refetch(); }} />
-      ) : kosten.isPending || tankungen.isPending ? (
+        <Fehlerzustand fehler={fehlt.error} erneut={() => { void kosten.refetch(); void tankungen.refetch(); void autos.refetch(); }} />
+      ) : kosten.isPending || tankungen.isPending || autos.isPending ? (
         <><Skeleton style={s.filter} /><Skeleton style={s.diagramm} /><Skeleton style={s.filter} /></>
       ) : (
         <>

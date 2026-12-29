@@ -6,7 +6,7 @@ import { useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { KeyRound, MailCheck } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
-import { ausgefuellt, pruefen } from "@oldtimer/shared/anmeldung";
+import { ausgefuellt, MAX_NAME, pruefen } from "@oldtimer/shared/anmeldung";
 import { useFormular } from "@oldtimer/shared/formular";
 import { Knopf, KnopfLink } from "./ui/knopf";
 import { Textfeld } from "./ui/feld";
@@ -79,7 +79,7 @@ export function Registrieren() {
   });
   return (
     <Rahmen titel="Konto anlegen" text="Danach legst du dein erstes Fahrzeug an." formular={f} knopf="Konto anlegen" fuss={<>Schon ein Konto? <Link href="/anmelden" className={VERWEIS}>Anmelden</Link></>}>
-      <Textfeld label="Name" autoComplete="name" required wert={name} onWert={setName} fehler={f.felder.name} />
+      <Textfeld label="Name" autoComplete="name" required maxLength={MAX_NAME} wert={name} onWert={setName} fehler={f.felder.name} />
       <Textfeld label="E-Mail" type="email" autoComplete="email" required wert={email} onWert={setEmail} fehler={f.felder.email} />
       <Textfeld label="Passwort" type="password" autoComplete="new-password" required hilfe="Mindestens 8 Zeichen" wert={passwort} onWert={setPasswort} fehler={f.felder.passwort} />
     </Rahmen>

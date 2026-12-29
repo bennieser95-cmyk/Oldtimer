@@ -105,3 +105,11 @@ Agenten: Neue Fragen unten anhängen, nie still raten.
     Jetzt: ja. Die App direkt zu öffnen geht erst, wenn sie im Store ist. Aufwand: klein.
 36. **Kannst du mir 10 bis 20 Fotos echter Belege geben?**
     Die Trefferquote ist mit künstlichen Belegen gemessen. Nur echte Fotos zeigen, was im Alltag ankommt. Aufwand: klein.
+37. **Soll die Mappe Emojis, chinesische und arabische Zeichen richtig darstellen?**
+    Jetzt: Jedes solche Zeichen erscheint als „□“, dazu ein Hinweis unten auf der Seite. Für echte Zeichen braucht es zusätzliche freie Schriften (Noto-Familie, Lizenz OFL). Die chinesische Schrift macht das Projekt um mehrere MB größer. Arabisch läuft von rechts nach links und braucht Zusatzarbeit. Aufwand: mittel.
+38. **Soll die Tankanzeige auf der Webseite bei sehr großer Schrift kleiner werden?**
+    Jetzt: Bei 200 % Schrift am Handy steht sie allein und füllt fast den Bildschirm. Aufwand: klein.
+39. **Darf die Startseite bei sehr großer Schrift das Zeichen „Fällig“ und den Pfeil in den Listen weglassen?**
+    Jetzt: ja, der rote Text „seit X Tagen überfällig“ bleibt stehen. Aufwand: klein.
+40. **Soll der Knopf „Zum Fahrzeug“ im dunklen Modus heller sein?**
+    Jetzt: Bei einem Fahrzeug ohne Foto hebt er sich kaum vom Hintergrund ab. Aufwand: sehr klein.

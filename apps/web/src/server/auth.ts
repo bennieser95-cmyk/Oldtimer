@@ -3,6 +3,8 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { APP_NAME } from "@oldtimer/shared";
+import { MAX_NAME } from "@oldtimer/shared/anmeldung";
+import * as z from "zod";
 import { sitzungMerken } from "./cache.ts";
 import { db } from "./db/index.ts";
 import * as schema from "./db/schema.ts";
@@ -15,6 +17,25 @@ const PRIVATES_NETZ = [
   "localhost:*", "127.0.0.1:*", "192.168.*.*:*", "10.*.*.*:*",
   ...Array.from({ length: 16 }, (_, i) => `172.${16 + i}.*.*:*`),
 ];
+
+const ablehnen = (code: string, message: string) => new APIError("BAD_REQUEST", { code, message });
+/** Wege mit E-Mail-Adresse, Name und neuem Passwort. Anmelden prüft das Passwort nicht, sonst kämen Altkonten nicht mehr herein. */
+const MIT_EMAIL = ["/sign-up/email", "/sign-in/email", "/request-password-reset"];
+const NEUES_PASSWORT: Record<string, "password" | "newPassword"> = { "/sign-up/email": "password", "/change-password": "newPassword", "/reset-password": "newPassword" };
+
+/** Eigene Regeln zu den Eingaben. Läuft vor der Prüfung von Better Auth, die Werte können also von jedem Typ sein. */
+function eingabenPruefen(pfad: string, body: Record<string, unknown>) {
+  // Dieselbe Prüfung wie in Better Auth, damit beide dasselbe annehmen.
+  if (MIT_EMAIL.includes(pfad) && !z.email().safeParse(body.email).success)
+    throw ablehnen("INVALID_EMAIL", "Bitte eine gültige E-Mail-Adresse angeben.");
+  if (pfad === "/sign-up/email" || (pfad === "/update-user" && body.name !== undefined)) {
+    if (typeof body.name !== "string" || !body.name.trim()) throw ablehnen("NAME_REQUIRED", "Bitte ausfüllen.");
+    if (body.name.length > MAX_NAME) throw ablehnen("NAME_TOO_LONG", `Höchstens ${MAX_NAME} Zeichen.`);
+  }
+  const passwort = body[NEUES_PASSWORT[pfad]];
+  if (typeof passwort === "string" && passwort && !passwort.trim())
+    throw ablehnen("PASSWORD_BLANK", "Das Passwort darf nicht nur aus Leerzeichen bestehen.");
+}
 
 function erstellen() {
   if (!LOKAL && !process.env.BETTER_AUTH_URL) throw new Error("BETTER_AUTH_URL fehlt (öffentliche Adresse der Webseite, siehe .env.example).");
@@ -37,10 +58,11 @@ function erstellen() {
     },
     user: { deleteUser: { enabled: true, afterDelete: (user) => nutzerEntfernen(user.id) } },
     hooks: {
-      // Better Auth erlaubt das Löschen direkt nach der Anmeldung auch ohne Passwort. Hier immer nur mit.
       before: createAuthMiddleware(async (ctx) => {
+        eingabenPruefen(ctx.path, ctx.body ?? {});
+        // Better Auth erlaubt das Löschen direkt nach der Anmeldung auch ohne Passwort. Hier immer nur mit.
         if (ctx.path === "/delete-user" && !ctx.body?.password)
-          throw new APIError("BAD_REQUEST", { code: "PASSWORD_REQUIRED", message: "Bitte das Passwort eingeben." });
+          throw ablehnen("PASSWORD_REQUIRED", "Bitte das Passwort eingeben.");
       }),
     },
     // In der Datenbank, damit die Grenze auch mit mehreren Servern gilt.

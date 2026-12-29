@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type DragEvent } from "react";
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, CircleAlert, ImagePlus, Images, LoaderCircle, Star, Trash2, X } from "lucide-react";
-import { MAX_BILD_BYTES, type Fahrzeug } from "@oldtimer/shared";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, CircleAlert, ImagePlus, Images, LoaderCircle, RotateCw, Star, Trash2, X } from "lucide-react";
+import { ApiFehler, MAX_BILD_BYTES, type Fahrzeug } from "@oldtimer/shared";
 import { useApi, useBildHochladen, useBildLoeschen, useBilderOrdnen } from "@oldtimer/shared/hooks";
 import { fehlerText } from "@oldtimer/shared/formular";
 import { hinweis } from "@oldtimer/shared/hinweis";
@@ -14,7 +14,7 @@ import { useSperre } from "@/components/stufe";
 import { kl } from "@/lib/klassen";
 
 /* Warteschlange außerhalb der Seite: Sie läuft weiter, wenn das Formular schließt oder man die Seite wechselt. */
-type Auftrag = { nr: number; fahrzeugId: string; datei: File; status: "wartet" | "fertig" | "fehler"; fehler?: string };
+type Auftrag = { nr: number; fahrzeugId: string; datei: File; status: "wartet" | "fertig" | "fehler"; fehler?: string; /** Kann ein zweiter Versuch helfen? */ nochmal?: boolean };
 
 let auftraege: Auftrag[] = [];
 let naechste = 1;
@@ -28,28 +28,41 @@ function setzen(neu: Auftrag[]) {
 const abonnieren = (h: () => void) => { hoerer.add(h); return () => void hoerer.delete(h); };
 const aendereAuftrag = (nr: number, teil: Partial<Auftrag>) => setzen(auftraege.map((a) => (a.nr === nr ? { ...a, ...teil } : a)));
 
-/** Lädt nacheinander hoch. Ein Fehler hält die übrigen Fotos nicht auf. */
-export function useHochladen() {
+/** Die fertigen der letzten Runde zählen nicht mehr mit. */
+function ohneAlte(fahrzeugId: string) {
+  const offen = auftraege.some((a) => a.fahrzeugId === fahrzeugId && a.status === "wartet");
+  return auftraege.filter((a) => offen || a.fahrzeugId !== fahrzeugId || a.status !== "fertig");
+}
+
+/** Abgelehnt (4xx) bleibt abgelehnt. Nur Zeitüberschreitung und „zu viele Anfragen“ lohnen einen neuen Versuch. */
+const lohntSich = (e: unknown) => !(e instanceof ApiFehler && e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429);
+
+/** Hängt einen Auftrag an die Warteschlange. Ein Fehler hält die übrigen Fotos nicht auf. */
+function useEinreihen() {
   const { mutateAsync } = useBildHochladen();
+  return useCallback((a: Auftrag) => {
+    kette = kette.then(async () => {
+      try {
+        await mutateAsync({ id: a.fahrzeugId, datei: a.datei });
+        aendereAuftrag(a.nr, { status: "fertig" });
+      } catch (e) {
+        aendereAuftrag(a.nr, { status: "fehler", fehler: fehlerText(e), nochmal: lohntSich(e) });
+      }
+    });
+  }, [mutateAsync]);
+}
+
+/** Lädt nacheinander hoch. */
+export function useHochladen() {
+  const einreihen = useEinreihen();
   return useCallback((fahrzeugId: string, dateien: File[]) => {
-    // Die fertigen der letzten Runde zählen nicht mehr mit.
-    const offen = auftraege.some((a) => a.fahrzeugId === fahrzeugId && a.status === "wartet");
     const neu = dateien.map((datei): Auftrag =>
       datei.size > MAX_BILD_BYTES
         ? { nr: naechste++, fahrzeugId, datei, status: "fehler", fehler: `Die Datei ist zu groß. Höchstens ${MAX_BILD_BYTES / 1024 / 1024} MB.` }
         : { nr: naechste++, fahrzeugId, datei, status: "wartet" });
-    setzen([...auftraege.filter((a) => offen || a.fahrzeugId !== fahrzeugId || a.status !== "fertig"), ...neu]);
-    for (const a of neu.filter((a) => a.status === "wartet")) {
-      kette = kette.then(async () => {
-        try {
-          await mutateAsync({ id: fahrzeugId, datei: a.datei });
-          aendereAuftrag(a.nr, { status: "fertig" });
-        } catch (e) {
-          aendereAuftrag(a.nr, { status: "fehler", fehler: fehlerText(e) });
-        }
-      });
-    }
-  }, [mutateAsync]);
+    setzen([...ohneAlte(fahrzeugId), ...neu]);
+    neu.filter((a) => a.status === "wartet").forEach(einreihen);
+  }, [einreihen]);
 }
 
 function Fortschritt({ fahrzeugId }: { fahrzeugId: string }) {
@@ -57,8 +70,20 @@ function Fortschritt({ fahrzeugId }: { fahrzeugId: string }) {
   const fehler = alle.filter((a) => a.status === "fehler");
   const laufend = alle.filter((a) => a.status !== "fehler");
   const fertig = laufend.filter((a) => a.status === "fertig").length;
+  const einreihen = useEinreihen();
+  const bereich = useRef<HTMLDivElement>(null);
+
+  function erneut(nr: number) {
+    // Stand direkt aus der Warteschlange: Beim zweiten Klick eines Doppelklicks wartet der Auftrag schon.
+    const a = auftraege.find((x) => x.nr === nr);
+    if (a?.status !== "fehler") return;
+    setzen(ohneAlte(fahrzeugId).map((x) => (x.nr === nr ? { ...x, status: "wartet", fehler: undefined } : x)));
+    einreihen(a);
+    bereich.current?.focus(); // Der Knopf verschwindet, der Fokus soll nicht verloren gehen.
+  }
+
   return (
-    <div aria-live="polite">
+    <div ref={bereich} tabIndex={-1} aria-live="polite" className="rounded-feld">
       {fertig < laufend.length && (
         <div className="mt-3">
           <p className="mb-1.5 flex items-center gap-2 text-klein font-medium">
@@ -71,10 +96,13 @@ function Fortschritt({ fahrzeugId }: { fahrzeugId: string }) {
       {fehler.length > 0 && (
         <ul className="mt-3 space-y-2">
           {fehler.map((a) => (
-            <li key={a.nr} className="flex items-start gap-3 rounded-feld bg-flaeche py-2 pr-2 pl-4">
+            <li key={a.nr} className="flex items-start gap-3 rounded-feld bg-flaeche py-2 pr-2 pl-4 [--einsatz:var(--flaeche2)]">
               <CircleAlert className="mt-2.5 size-5 shrink-0 text-faellig" aria-hidden="true" />
-              <p className="min-w-0 flex-1 py-1.5 text-klein break-words"><span className="font-semibold">{a.datei.name}:</span> {a.fehler}</p>
-              <Knopf art="still" symbol={X} nurSymbol onClick={() => setzen(auftraege.filter((x) => x.nr !== a.nr))}>Meldung schließen</Knopf>
+              <div className="min-w-0 flex-1 py-1.5">
+                <p className="text-klein wrap-anywhere"><span className="font-semibold">{a.datei.name}:</span> {a.fehler}</p>
+                {a.nochmal && <Knopf art="neben" symbol={RotateCw} className="mt-2" aria-label={`Erneut versuchen: ${a.datei.name}`} onClick={() => erneut(a.nr)}>Erneut versuchen</Knopf>}
+              </div>
+              <Knopf art="still" symbol={X} nurSymbol aria-label={`Meldung schließen: ${a.datei.name}`} onClick={() => setzen(auftraege.filter((x) => x.nr !== a.nr))}>Meldung schließen</Knopf>
             </li>
           ))}
         </ul>

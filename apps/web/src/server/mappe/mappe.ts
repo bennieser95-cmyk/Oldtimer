@@ -30,6 +30,12 @@ const RAND = 48;
 const BREITE = SEITE.b - 2 * RAND;
 const UNTEN = SEITE.h - 64; // darunter steht nur die Fußzeile
 
+/** Steht für jedes Zeichen, das die eingebettete Schrift nicht kann. In allen drei Schnitten enthalten. */
+const PLATZHALTER = "□";
+const HINWEIS = `${PLATZHALTER} steht für Zeichen, die diese Mappe nicht darstellen kann, etwa Emojis oder chinesische Schrift. In der App sind sie zu sehen.`;
+/** Ein Emoji aus mehreren Codepunkten ist ein Graphem und bekommt nur einen Platzhalter. */
+const grapheme = new Intl.Segmenter("de", { granularity: "grapheme" });
+
 type Schnitt = "normal" | "halb" | "fett";
 type Stil = { groesse?: number; schnitt?: Schnitt; farbe?: string };
 type Spalte = { titel: string; breite: number; rechts?: boolean };
@@ -76,12 +82,21 @@ export async function mappeErzeugen({ fahrzeug: f, aufgaben, tankungen, termine,
   const platz = (h: number) => { if (y + h > UNTEN) neueSeite(); };
   const stil = ({ groesse = 10, schnitt = "normal", farbe = F.text }: Stil = {}) => doc.font(schnitt).fontSize(groesse).fillColor(farbe);
 
-  /** Zeichen, die die Schrift nicht kennt, würden als leere Kästen erscheinen. */
+  let ersetzt = false;
+  /** Ersetzt Zeichen, die die Schrift nicht kennt, sichtbar. Steuer- und Formatzeichen entfallen. */
   const sauber = (t: string) => {
     const zeichen = (doc as unknown as { _font: { font: { hasGlyphForCodePoint(c: number): boolean } } })._font.font;
-    return Array.from(t.replace(/\r\n?/g, "\n").replace(/\t/g, " "), (z) =>
-      z === "\n" || zeichen.hasGlyphForCodePoint(z.codePointAt(0)!) ? z : /[\p{Extended_Pictographic}\p{M}\p{C}]/u.test(z) ? "" : "?",
-    ).join("");
+    const kann = (z: string) => zeichen.hasGlyphForCodePoint(z.codePointAt(0)!);
+    const einheitlich = t.replace(/\r\n?|[\u2028\u2029]/g, "\n").replace(/\t/g, " ").replace(/[\u2010\u2011]/g, "-").normalize("NFC");
+    // Der Normalfall ohne fremde Zeichen spart die Zerlegung in Grapheme.
+    if (Array.from(einheitlich).every((z) => z === "\n" || kann(z))) return einheitlich;
+    return Array.from(grapheme.segment(einheitlich), ({ segment }) => {
+      if (segment === "\n") return segment;
+      const sichtbar = Array.from(segment.replace(/[\p{Cc}\p{Cf}\p{Variation_Selector}]/gu, ""), (z) => (!kann(z) && /\p{Zs}/u.test(z) ? " " : z));
+      if (sichtbar.every(kann)) return sichtbar.join("");
+      ersetzt = true;
+      return PLATZHALTER;
+    }).join("");
   };
 
   /** Eigener Umbruch: auch überlange Wörter bleiben in der Spalte und nichts wird abgeschnitten. */
@@ -109,7 +124,8 @@ export async function mappeErzeugen({ fahrzeug: f, aufgaben, tankungen, termine,
   };
   const schreibe = (t: string, x: number, yy: number, st: Stil, breite?: number, rechts = false) => {
     stil(st);
-    doc.text(t, rechts && breite != null ? x + breite - doc.widthOfString(t) : x, yy, { lineBreak: false });
+    const text = sauber(t);
+    doc.text(text, rechts && breite != null ? x + breite - doc.widthOfString(text) : x, yy, { lineBreak: false });
   };
   /** Fließtext über die ganze Breite, bricht auch über Seiten um. */
   const absatz = (text: string, st: Stil = {}, zeile = 15) => {
@@ -197,7 +213,9 @@ export async function mappeErzeugen({ fahrzeug: f, aufgaben, tankungen, termine,
       doc.roundedRect(x, y, b, 54, 14).fill(F.hintergrund);
       schreibe(titel, x + 14, y + 10, { groesse: 8.5, farbe: F.text2 });
       let groesse = 17;
-      while (groesse > 9 && stil({ groesse, schnitt: "fett" }).widthOfString(wert) > b - 28) groesse--;
+      stil({ schnitt: "fett" });
+      const text = sauber(wert);
+      while (groesse > 9 && stil({ groesse, schnitt: "fett" }).widthOfString(text) > b - 28) groesse--;
       schreibe(wert, x + 14, y + 24, { groesse, schnitt: "fett" });
     });
     y += 58;
@@ -228,7 +246,7 @@ export async function mappeErzeugen({ fahrzeug: f, aufgaben, tankungen, termine,
   titel(f.modell, 34, { schnitt: "fett" });
   y += 16;
   karten([
-    ...(f.kennzeichen ? [["Kennzeichen", sauber(f.kennzeichen)] as [string, string]] : []),
+    ...(f.kennzeichen ? [["Kennzeichen", f.kennzeichen] as [string, string]] : []),
     ...(f.baujahr ? [["Baujahr", String(f.baujahr)] as [string, string]] : []),
     ["Kilometerstand", kmText(f.kmStand)],
   ]);
@@ -423,6 +441,8 @@ export async function mappeErzeugen({ fahrzeug: f, aufgaben, tankungen, termine,
     schreibe(zeilen.length > 1 ? `${zeilen[0]} …` : zeilen[0]!, RAND, yy, st);
     schreibe(`Stand ${datumText(heute)}`, RAND + 300, yy, st);
     schreibe(`Seite ${i + 1} von ${count}`, RAND, yy, st, BREITE, true);
+    // Unter der Fußzeile ist Platz, darum überlappt der Hinweis keinen Inhalt.
+    if (ersetzt) schreibe(HINWEIS, RAND, yy + 14, { groesse: 8 });
   }
 
   doc.end();

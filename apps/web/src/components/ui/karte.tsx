@@ -4,16 +4,16 @@ import { kl } from "@/lib/klassen";
 
 /** Weiße runde Fläche. Karten nie ineinander legen. */
 export function Karte({ className, ...rest }: ComponentProps<"section">) {
-  return <section className={kl("rounded-karte bg-flaeche p-5 [--einsatz:var(--flaeche2)]", className)} {...rest} />;
+  return <section className={kl("rounded-karte bg-flaeche p-[min(1.25rem,6.25vw)] [--einsatz:var(--flaeche2)]", className)} {...rest} />;
 }
 
 /** Überschrift eines Abschnitts mit Symbol links und Aktion rechts. */
 export function Abschnittstitel({ symbol: S, aktion, children, className }: { symbol?: LucideIcon; aktion?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <div className={kl("mb-3 flex min-h-11 items-center justify-between gap-3", className)}>
+    <div className={kl("mb-3 flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-2", className)}>
       <h2 className="flex min-w-0 items-center gap-2 text-abschnitt">
         {S && <S className="size-5 shrink-0" aria-hidden="true" />}
-        <span className="truncate">{children}</span>
+        <span className="min-w-0 wrap-break-word hyphens-auto">{children}</span>
       </h2>
       {aktion}
     </div>
@@ -38,9 +38,9 @@ export function Datenliste({ zeilen }: { zeilen: [name: string, wert: ReactNode]
   return (
     <dl className="divide-y divide-linie">
       {zeilen.map(([name, wert]) => (
-        <div key={name} className="flex items-baseline justify-between gap-6 py-2.5">
-          <dt className="shrink-0 text-text2">{name}</dt>
-          <dd className={kl("min-w-0 text-right break-words", wert == null || wert === "" ? "text-text2" : "font-medium")}>{wert == null || wert === "" ? "Keine Angabe" : wert}</dd>
+        <div key={name} className="flex flex-wrap items-baseline justify-between gap-x-6 py-2.5">
+          <dt className="max-w-full text-text2">{name}</dt>
+          <dd className={kl("min-w-0 flex-1 basis-24 text-right wrap-anywhere", wert == null || wert === "" ? "text-text2" : "font-medium")}>{wert == null || wert === "" ? "Keine Angabe" : wert}</dd>
         </div>
       ))}
     </dl>

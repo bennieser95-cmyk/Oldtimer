@@ -68,7 +68,10 @@ export function useFahrzeugWahl(vorgabe: string | undefined, fehler: string | un
   // Gesperrte Fahrzeuge werden für Neues nicht angeboten.
   const frei = (q.data ?? []).filter((f) => !gesperrt.has(f.id));
   const id = vorgabe ?? (gewaehlt && !gesperrt.has(gewaehlt) ? gewaehlt : frei.length === 1 ? frei[0]!.id : null);
-  const feld = vorgabe ? null : (
+  const feld = vorgabe ? null : q.isError && !q.data ? (
+    // Ohne die Liste gäbe es nichts zu wählen.
+    <Fehlerzustand fehler={q.error} erneut={q.refetch} />
+  ) : (
     <Auswahlfeld label="Fahrzeug" wert={id} onWert={setGewaehlt} fehler={fehler && "Bitte ein Fahrzeug wählen"}
       hilfe={q.data && !q.data.length ? "Lege zuerst in der Garage ein Fahrzeug an." : undefined}
       optionen={Object.fromEntries(frei.map((f) => [f.id, fahrzeugName(f)]))} />

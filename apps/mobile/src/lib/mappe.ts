@@ -2,7 +2,7 @@
 import { Platform } from "react-native";
 import { Directory, File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
-import { ApiFehler, type Datei, type Fahrzeug } from "@oldtimer/shared";
+import { ApiFehler, FRIST, mitFrist, type Datei, type Fahrzeug } from "@oldtimer/shared";
 import { fehlerText } from "@oldtimer/shared/formular";
 import { hinweis } from "@oldtimer/shared/hinweis";
 import { api } from "./auth";
@@ -39,15 +39,19 @@ export async function dateiOeffnen(url: string, ablage: string, name: string, mi
     const zip = mime === "application/zip";
     const fenster = zip ? null : window.open("", "_blank");
     try {
-      const r = await fetch(url, { credentials: "include" });
-      if (!r.ok) throw new Error(String(r.status));
-      const adresse = URL.createObjectURL(await r.blob());
+      // Die Frist gilt auch für das Lesen des Inhalts.
+      const inhalt = await mitFrist(FRIST.lang, async (signal) => {
+        const r = await fetch(url, { credentials: "include", signal });
+        if (!r.ok) throw new Error(String(r.status));
+        return r.blob();
+      });
+      const adresse = URL.createObjectURL(inhalt);
       if (fenster) fenster.location.href = adresse;
       else if (zip) Object.assign(document.createElement("a"), { href: adresse, download: sauber(name, mime) }).click();
       else window.location.assign(adresse);
-    } catch {
+    } catch (e) {
       fenster?.close();
-      throw new ApiFehler(0, NICHT_GELADEN);
+      throw e instanceof ApiFehler ? e : new ApiFehler(0, NICHT_GELADEN);
     }
     return;
   }
@@ -55,9 +59,10 @@ export async function dateiOeffnen(url: string, ablage: string, name: string, mi
   try {
     const ordner = new Directory(Paths.cache, ORDNER, ablage);
     ordner.create({ intermediates: true, idempotent: true });
-    uri = (await File.downloadFileAsync(url, new File(ordner, sauber(name, mime)), { headers: api.kopf(), idempotent: true })).uri;
-  } catch {
-    throw new ApiFehler(0, NICHT_GELADEN);
+    const ziel = new File(ordner, sauber(name, mime));
+    uri = (await mitFrist(FRIST.lang, (signal) => File.downloadFileAsync(url, ziel, { headers: api.kopf(), idempotent: true, signal }))).uri;
+  } catch (e) {
+    throw e instanceof ApiFehler ? e : new ApiFehler(0, NICHT_GELADEN);
   }
   if (!(await Sharing.isAvailableAsync())) throw new ApiFehler(0, "Auf diesem Gerät kann die Datei nicht geöffnet werden.");
   await Sharing.shareAsync(uri, { mimeType: mime, UTI: UTI[mime], dialogTitle: name });

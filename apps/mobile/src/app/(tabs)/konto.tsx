@@ -29,7 +29,7 @@ export default function Konto() {
     <Bildschirm mitLeiste>
       <Kopf titel="Konto" />
       <Karte>
-        <Txt art="abschnitt" ueberschrift>{sitzung?.user.name}</Txt>
+        <Txt art="abschnitt" ueberschrift numberOfLines={2}>{sitzung?.user.name}</Txt>
         <Txt farbe="text2">{sitzung?.user.email}</Txt>
       </Karte>
       <StufenKarte />

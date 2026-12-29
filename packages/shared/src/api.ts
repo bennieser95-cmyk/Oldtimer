@@ -17,6 +17,29 @@ export class ApiFehler extends Error {
   }
 }
 
+/** So lange wartet eine Anfrage auf den Server, in Millisekunden. „lang“ gilt für Uploads, Export und Fahrzeugmappe. */
+export const FRIST = { normal: 15_000, lang: 120_000 };
+
+/**
+ * Bricht nach `ms` ab und wirft einen ApiFehler. Status 408, damit React Query nicht von selbst wiederholt:
+ * Sonst käme die Meldung erst nach der dritten Wartezeit.
+ */
+export async function mitFrist<T>(ms: number, tun: (signal: AbortSignal) => Promise<T>): Promise<T> {
+  const abbruch = new AbortController();
+  let uhr: ReturnType<typeof setTimeout> | undefined;
+  const ablauf = new Promise<never>((_, fehler) => {
+    uhr = setTimeout(() => {
+      fehler(new ApiFehler(408, "Der Server antwortet nicht. Bitte erneut versuchen."));
+      abbruch.abort();
+    }, ms);
+  });
+  try {
+    return await Promise.race([tun(abbruch.signal), ablauf]);
+  } finally {
+    clearTimeout(uhr);
+  }
+}
+
 /** Web: File. App: Objekt mit bytes(), denn das fetch von Expo lehnt { uri, name, type } ab. */
 export type Datei = Blob | { name: string; type: string; bytes: () => Promise<Uint8Array> };
 type Optionen = { basis?: string; kopf?: () => Record<string, string>; credentials?: RequestCredentials };
@@ -30,12 +53,15 @@ export function apiErstellen({ basis = "", kopf = () => ({}), credentials = "inc
       const kaputt = Object.entries(body).filter(([, w]) => Number.isNaN(w)).map(([feld]) => [feld, "Bitte eine Zahl angeben"]);
       if (kaputt.length) throw new ApiFehler(400, "Bitte die markierten Felder prüfen.", Object.fromEntries(kaputt));
     }
+    return mitFrist(formular ? FRIST.lang : FRIST.normal, (signal) => holen<T>(methode, pfad, body, formular, signal));
+  }
+  async function holen<T>(methode: string, pfad: string, body: unknown, formular: boolean, signal: AbortSignal): Promise<T> {
     let r: Response;
     try {
       r = await fetch(basis + pfad, {
-        method: methode, credentials,
+        method: methode, credentials, signal,
         headers: { ...kopf(), ...(body !== undefined && !formular ? { "content-type": "application/json" } : {}) },
-        body: body === undefined ? undefined : formular ? body : JSON.stringify(body),
+        body: body === undefined ? undefined : formular ? (body as FormData) : JSON.stringify(body),
       });
     } catch {
       throw new ApiFehler(0, "Keine Verbindung zum Server. Bitte Internetverbindung prüfen.");
