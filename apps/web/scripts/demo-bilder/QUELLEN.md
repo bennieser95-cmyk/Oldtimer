@@ -1,6 +1,7 @@
 # Quellen der Demo-Bilder
 
-Alle Bilder stammen von Wikimedia Commons, geladen am 28.12.2026. Sie wurden nur auf 1920 px Breite verkleinert.
+Alle Bilder stammen von Wikimedia Commons, geladen am 28.12.2026. Sie wurden auf 1920 px Breite verkleinert.
+In porsche-1, mercedes-2, kaefer-1 und kaefer-2 sind außerdem Kennzeichen, Gesichter, Namen und Telefonnummern unkenntlich gemacht, soweit vorhanden.
 Die App dreht, verkleinert und wandelt sie beim Einspielen in WebP um. Die Weitergabe der CC-BY-SA-Bilder
 ist nur unter derselben Lizenz erlaubt. Die Kennzeichen in den Demo-Daten sind erfunden und gehören nicht zu den Autos auf den Fotos.
 
