@@ -2,7 +2,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Download, KeyRound, LogOut, Trash2 } from "lucide-react-native";
-import { Bildschirm, Kopf } from "@/components/bildschirm";
+import { Bildschirm, Kopf, Spalten } from "@/components/bildschirm";
 import { Blatt } from "@/components/ui/blatt";
 import { Textfeld } from "@/components/ui/feld";
 import { Abschnittstitel, Karte } from "@/components/ui/karte";
@@ -26,22 +26,27 @@ export default function Konto() {
   const [offen, setOffen] = useState<"passwort" | "loeschen" | null>(null);
   const zu = () => setOffen(null);
   return (
-    <Bildschirm mitLeiste>
-      <Kopf titel="Konto" />
-      <Karte>
-        <Txt art="abschnitt" ueberschrift numberOfLines={2}>{sitzung?.user.name}</Txt>
-        <Txt farbe="text2">{sitzung?.user.email}</Txt>
-      </Karte>
-      <StufenKarte />
-      <ExportKarte />
-      <Karte>
-        <Abschnittstitel>Darstellung</Abschnittstitel>
-        <Themawahl />
-      </Karte>
-      <Knopf art="neben" symbol={KeyRound} onPress={() => setOffen("passwort")}>Passwort ändern</Knopf>
-      <Knopf art="neben" symbol={LogOut} laedt={abmelden.laedt} onPress={abmelden.senden}>Abmelden</Knopf>
-      {abmelden.meldung && <Txt art="klein" farbe="faellig">{abmelden.meldung}</Txt>}
-      <Knopf art="still" symbol={Trash2} onPress={() => setOffen("loeschen")} style={s.unten}>Konto löschen</Knopf>
+    <Bildschirm kopf={<Kopf titel="Konto" />} mitLeiste>
+      <Spalten
+        links={<>
+          <Karte>
+            <Txt art="abschnitt" ueberschrift numberOfLines={2}>{sitzung?.user.name}</Txt>
+            <Txt farbe="text2">{sitzung?.user.email}</Txt>
+          </Karte>
+          <StufenKarte />
+          <ExportKarte />
+        </>}
+        rechts={<>
+          <Karte>
+            <Abschnittstitel>Darstellung</Abschnittstitel>
+            <Themawahl />
+          </Karte>
+          <Knopf art="neben" symbol={KeyRound} onPress={() => setOffen("passwort")}>Passwort ändern</Knopf>
+          <Knopf art="neben" symbol={LogOut} laedt={abmelden.laedt} onPress={abmelden.senden}>Abmelden</Knopf>
+          {abmelden.meldung && <Txt art="klein" farbe="faellig">{abmelden.meldung}</Txt>}
+          <Knopf art="still" symbol={Trash2} onPress={() => setOffen("loeschen")} style={s.unten}>Konto löschen</Knopf>
+        </>}
+      />
 
       {/* Inhalt nur bei offenem Blatt, damit keine Passwörter stehen bleiben. */}
       <Blatt offen={offen === "passwort"} onSchliessen={zu} titel="Passwort ändern" eingabe>

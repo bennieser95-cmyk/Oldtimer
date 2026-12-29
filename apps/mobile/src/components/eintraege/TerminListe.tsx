@@ -36,14 +36,14 @@ export function TerminListe({ fahrzeugId }: { fahrzeugId?: string }) {
   const neu = () => grenze.eintrag(fahrzeugId, () => router.push({ pathname: "/formular/termin", params: fahrzeugId ? { fahrzeugId } : {} }));
   const router = useRouter();
 
-  if (q.isPending) return <><Skeleton style={s.umschalter} /><Skeleton style={s.karte} /><Skeleton style={s.karte} /></>;
-  if (q.isError && !q.data) return <Fehlerzustand fehler={q.error} erneut={q.refetch} />;
+  if (q.isPending) return <View style={s.rahmen}><Skeleton style={s.umschalter} /><Skeleton style={s.karte} /><Skeleton style={s.karte} /></View>;
+  if (q.isError && !q.data) return <Fehlerzustand fehler={q.error} erneut={q.refetch} style={s.rahmen} />;
   if (!q.data.length)
-    return <Leerzustand symbol={CalendarDays} titel="Noch keine Termine" text="Trag Hauptuntersuchung, Service oder Treffen ein und lass dich erinnern." aktion={<Knopf symbol={Plus} onPress={neu}>Termin anlegen</Knopf>} />;
+    return <Leerzustand style={s.rahmen} symbol={CalendarDays} titel="Noch keine Termine" text="Trag Hauptuntersuchung, Service oder Treffen ein und lass dich erinnern." aktion={<Knopf symbol={Plus} onPress={neu}>Termin anlegen</Knopf>} />;
 
   const alle = gruppen(q.data, ansicht === "erledigt");
   return (
-    <>
+    <View style={s.rahmen}>
       <Segment label="Termine anzeigen" optionen={ANSICHT} wert={ansicht} onWert={setAnsicht} />
       {!alle.length && <Leerzustand symbol={CalendarDays} titel={ansicht === "offen" ? "Alles erledigt" : "Noch nichts erledigt"} text={ansicht === "offen" ? "Gerade steht kein Termin an." : "Abgehakte Termine landen hier."} />}
       {alle.map(([titel, termine]) => (
@@ -54,7 +54,7 @@ export function TerminListe({ fahrzeugId }: { fahrzeugId?: string }) {
           </Karte>
         </View>
       ))}
-    </>
+    </View>
   );
 }
 
@@ -79,4 +79,5 @@ function TerminZeile({ termin: t, fahrzeug, erste }: { termin: Termin; fahrzeug?
   );
 }
 
-const s = StyleSheet.create({ umschalter: { height: 52 }, karte: { height: 180 }, liste: { paddingVertical: 4 } });
+// Begrenzte Breite: Quer auf dem iPad wären die Zeilen sonst kaum zu lesen.
+const s = StyleSheet.create({ rahmen: { width: "100%", maxWidth: 720, alignSelf: "center", gap: 16 }, umschalter: { height: 52 }, karte: { height: 180 }, liste: { paddingVertical: 4 } });

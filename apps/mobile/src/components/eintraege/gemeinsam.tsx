@@ -1,5 +1,5 @@
 import { use, useState, type ReactNode } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
 import { Check, Pencil, Trash2 } from "lucide-react-native";
 import type { Fahrzeug } from "@oldtimer/shared";
@@ -9,6 +9,7 @@ import { hinweis } from "@oldtimer/shared/hinweis";
 import { Formularseite } from "@/components/bildschirm";
 import { Bestaetigung } from "@/components/ui/blatt";
 import { Auswahlfeld } from "@/components/ui/feld";
+import { useGross } from "@/components/ui/karte";
 import { Knopf } from "@/components/ui/knopf";
 import { Fehlerzustand, Leerzustand, Skeleton } from "@/components/ui/zustand";
 import { Formularstand } from "@/lib/formularstand";
@@ -111,12 +112,13 @@ export function Haken({ an, laedt, label, onPress }: { an: boolean; laedt?: bool
 
 /** Zeile in einer Karte: links Symbol oder Haken, Mitte antippbar, rechts ein Wert. */
 export function Zeile({ links, rechts, aktion, erste, onPress, label, children }: { links?: ReactNode; rechts?: ReactNode; /** Eigener Knopf rechts, neben der antippbaren Fläche. */ aktion?: ReactNode; erste?: boolean; onPress?: () => void; label?: string; children: ReactNode }) {
-  const f = useFarben();
+  const f = useFarben(), gross = useGross(), { fontScale } = useWindowDimensions();
   return (
     <View style={[s.zeile, !erste && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: f.linie }]}>
       {links}
-      <Pressable accessibilityRole={onPress ? "button" : undefined} accessibilityHint={label} disabled={!onPress} onPress={onPress} style={({ pressed }) => [s.mitte, pressed && s.gedrueckt]}>
-        <View style={s.text}>{children}</View>
+      <Pressable accessibilityRole={onPress ? "button" : undefined} accessibilityHint={label} disabled={!onPress} onPress={onPress} style={({ pressed }) => [s.mitte, gross && s.mitteGross, pressed && s.gedrueckt]}>
+        {/* Bei großer Schrift rutscht der Wert rechts unter den Text, wenn daneben kein Platz ist. */}
+        <View style={[s.text, gross && { flexGrow: 1, flexShrink: 1, flexBasis: 130 * fontScale }]}>{children}</View>
         {rechts}
       </Pressable>
       {aktion}
@@ -131,5 +133,6 @@ const s = StyleSheet.create({
   gedrueckt: { opacity: 0.6 },
   zeile: { flexDirection: "row", alignItems: "center", gap: 6 },
   mitte: { flex: 1, minHeight: 64, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12 },
+  mitteGross: { flexWrap: "wrap", alignContent: "center", justifyContent: "flex-end", rowGap: 4 },
   text: { flex: 1, gap: 2 },
 });

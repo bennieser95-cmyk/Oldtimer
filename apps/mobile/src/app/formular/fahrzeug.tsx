@@ -27,8 +27,7 @@ function Bearbeiten({ id }: { id: string }) {
   // Erst mit den geladenen Werten öffnen, sonst stünden leere Felder da.
   if (q.data) return <Eingaben fahrzeug={q.data} />;
   return (
-    <Bildschirm>
-      <Kopf titel="Fahrzeug bearbeiten" zurueck />
+    <Bildschirm kopf={<Kopf titel="Fahrzeug bearbeiten" zurueck />}>
       {q.isError ? <Fehlerzustand fehler={q.error} erneut={q.refetch} /> : <Skeleton style={s.laden} />}
     </Bildschirm>
   );

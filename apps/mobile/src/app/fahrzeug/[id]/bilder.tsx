@@ -8,7 +8,7 @@ import { MAX_BILDER, RADIUS, type Bild, type Fahrzeug } from "@oldtimer/shared";
 import { fehlerText } from "@oldtimer/shared/formular";
 import { hinweis } from "@oldtimer/shared/hinweis";
 import { useApi, useBildLoeschen, useBilderOrdnen } from "@oldtimer/shared/hooks";
-import { Bildschirm, Kopf } from "@/components/bildschirm";
+import { Bildschirm, Kopf, Spalten, useBreit } from "@/components/bildschirm";
 import { useHochladen } from "@/components/fahrzeug/hochladen";
 import { MitFahrzeug } from "@/components/fahrzeug/seitenzustand";
 import { Bestaetigung } from "@/components/ui/blatt";
@@ -28,7 +28,7 @@ export default function Bilder() {
 }
 
 function Galerie({ f, neuLaden }: { f: Fahrzeug; neuLaden: () => Promise<unknown> }) {
-  const farben = useFarben(), neu = useNeu();
+  const farben = useFarben(), neu = useNeu(), breit = useBreit();
   const { alle, stand } = useHochladen();
   const [fehler, setFehler] = useState<string | null>(null);
   const [offen, setOffen] = useState<number | null>(null);
@@ -45,8 +45,7 @@ function Galerie({ f, neuLaden }: { f: Fahrzeug; neuLaden: () => Promise<unknown
   }
 
   return (
-    <Bildschirm neuLaden={neuLaden}>
-      <Kopf titel="Bilder" zurueck />
+    <Bildschirm kopf={<Kopf titel="Bilder" zurueck />} neuLaden={neuLaden}>
       <View style={s.zeile}>
         <Knopf symbol={ImagePlus} disabled={!!stand || frei <= 0} onPress={() => neu.eintrag(f.id, () => dazu(() => ausGalerie(frei)))} style={s.halb}>Aus Galerie</Knopf>
         <Knopf art="neben" symbol={Camera} disabled={!!stand || frei <= 0} onPress={() => neu.eintrag(f.id, () => dazu(ausKamera))} style={s.halb}>Kamera</Knopf>
@@ -67,13 +66,18 @@ function Galerie({ f, neuLaden }: { f: Fahrzeug; neuLaden: () => Promise<unknown
         !stand && <Leerzustand symbol={Images} titel="Noch keine Bilder" text="Das erste Bild wird das Titelbild." />
       ) : (
         <>
-          <View style={s.raster}>
-            {f.bilder.map((b, i) => (
-              <Pressable key={b.id} accessibilityRole="imagebutton" accessibilityLabel={`Bild ${i + 1}${i === 0 ? ", Titelbild" : ""}, groß ansehen`} onPress={() => setOffen(i)} style={i === 0 ? s.ganz : s.kachel}>
-                <Fahrzeugbild fahrzeug={f} bild={b} breite={i === 0 ? 1000 : 400} style={i === 0 ? s.titelbild : s.quadrat} />
-              </Pressable>
-            ))}
-          </View>
+          <Spalten
+            links={<Pressable accessibilityRole="imagebutton" accessibilityLabel="Bild 1, Titelbild, groß ansehen" onPress={() => setOffen(0)}>
+              <Fahrzeugbild fahrzeug={f} bild={f.bilder[0]} breite={1000} style={s.titelbild} />
+            </Pressable>}
+            rechts={<View style={s.raster}>
+              {f.bilder.slice(1).map((b, i) => (
+                <Pressable key={b.id} accessibilityRole="imagebutton" accessibilityLabel={`Bild ${i + 2}, groß ansehen`} onPress={() => setOffen(i + 1)} style={[s.kachel, breit && s.kachelBreit]}>
+                  <Fahrzeugbild fahrzeug={f} bild={b} breite={400} style={s.quadrat} />
+                </Pressable>
+              ))}
+            </View>}
+          />
           <Txt art="klein" farbe="text2">Oben steht das Titelbild. Tippe ein Bild an, um es zu ändern.</Txt>
         </>
       )}
@@ -86,6 +90,7 @@ function Galerie({ f, neuLaden }: { f: Fahrzeug; neuLaden: () => Promise<unknown
 function Vollbild({ f, start, onSchliessen }: { f: Fahrzeug; start: number; onSchliessen: () => void }) {
   const farben = useFarben(), rand = useSafeAreaInsets(), api = useApi();
   const { width } = useWindowDimensions();
+  // Nach dem Drehen wird die Liste neu aufgebaut, damit dasselbe Bild stehen bleibt.
   const ordnen = useBilderOrdnen(), loeschen = useBildLoeschen();
   const [nr, setNr] = useState(start), [hoehe, setHoehe] = useState(0);
   const [rueckfrage, setRueckfrage] = useState(false), [fehler, setFehler] = useState<string | null>(null);
@@ -104,9 +109,9 @@ function Vollbild({ f, start, onSchliessen }: { f: Fahrzeug; start: number; onSc
   }
 
   return (
-    <Modal visible animationType="fade" onRequestClose={onSchliessen} statusBarTranslucent navigationBarTranslucent>
+    <Modal visible animationType="fade" onRequestClose={onSchliessen} statusBarTranslucent navigationBarTranslucent supportedOrientations={["portrait", "landscape"]}>
       <AufKarte value={false}>
-        <View accessibilityViewIsModal style={[s.voll2, { backgroundColor: farben.hintergrund, paddingTop: Math.max(rand.top, 16), paddingBottom: Math.max(rand.bottom, RAND) }]}>
+        <View accessibilityViewIsModal style={[s.voll2, { backgroundColor: farben.hintergrund, paddingTop: Math.max(rand.top + 8, 16), paddingBottom: Math.max(rand.bottom, RAND) }]}>
           <View style={s.kopf}>
             <Knopf art="neben" symbol={X} nurSymbol onPress={onSchliessen}>Schließen</Knopf>
             <Txt art="stark">{index + 1} von {f.bilder.length}</Txt>
@@ -115,7 +120,7 @@ function Vollbild({ f, start, onSchliessen }: { f: Fahrzeug; start: number; onSc
           <View style={s.fuellt} onLayout={(e) => setHoehe(e.nativeEvent.layout.height)}>
             {hoehe > 0 && (
               <FlatList
-                horizontal pagingEnabled showsHorizontalScrollIndicator={false} data={f.bilder} keyExtractor={(b) => b.id}
+                key={width} horizontal pagingEnabled showsHorizontalScrollIndicator={false} data={f.bilder} keyExtractor={(b) => b.id}
                 initialScrollIndex={index} getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
                 onScroll={(e) => setNr(Math.max(0, Math.round(e.nativeEvent.contentOffset.x / width)))} scrollEventThrottle={32}
                 renderItem={({ item, index: i }) => (
@@ -152,9 +157,10 @@ const s = StyleSheet.create({
   fortschritt: { marginBottom: 8 },
   bahn: { height: 8, borderRadius: RADIUS.pille, overflow: "hidden" },
   voll: { height: 8, borderRadius: RADIUS.pille },
-  raster: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
-  ganz: { width: "100%" },
-  kachel: { width: "48%" },
+  // Ränder heben den Innenabstand der Kacheln auf, so passt jede Spaltenzahl genau.
+  raster: { flexDirection: "row", flexWrap: "wrap", margin: -6 },
+  kachel: { width: "50%", padding: 6 },
+  kachelBreit: { width: "33.333%" },
   titelbild: { aspectRatio: 16 / 11 },
   quadrat: { aspectRatio: 1 },
   voll2: { flex: 1 },
@@ -162,5 +168,5 @@ const s = StyleSheet.create({
   platz: { width: 44 },
   fuellt: { flex: 1 },
   meldung: { paddingHorizontal: RAND, paddingTop: 8 },
-  aktionen: { paddingHorizontal: RAND, paddingTop: 12 },
+  aktionen: { width: "100%", maxWidth: 480, alignSelf: "center", paddingHorizontal: RAND, paddingTop: 12 },
 });

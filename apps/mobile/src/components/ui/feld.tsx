@@ -6,7 +6,7 @@ import { Formularstand } from "@/lib/formularstand";
 import { SCHRIFT, TIPP } from "@/lib/masse";
 import { useFarben } from "@/lib/thema";
 import { Blatt } from "./blatt";
-import { useEinsatz } from "./karte";
+import { useEinsatz, useGross } from "./karte";
 import { Txt } from "./txt";
 
 type RahmenProps = { label: string; fehler?: string; hilfe?: string; style?: StyleProp<ViewStyle> };
@@ -82,12 +82,13 @@ export function Zahlfeld({ wert, onWert, ...rest }: Omit<TextfeldProps, "wert" |
 
 /** Sieht aus wie ein Feld, öffnet aber eine Auswahl. */
 export function Waehlfeld({ label, fehler, hilfe, style, text, platzhalter, symbol: S, onPress }: RahmenProps & { text: string | null; platzhalter: string; symbol: LucideIcon; onPress: () => void }) {
-  const f = useFarben();
+  const f = useFarben(), gross = useGross();
   const stil = useFeldStil(fehler);
   return (
     <Rahmen {...{ label, fehler, hilfe, style }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${text ?? platzhalter}`} accessibilityHint={fehler ?? "Öffnet die Auswahl"} onPress={onPress} style={({ pressed }) => [stil, pressed && s.gedrueckt]}>
-        <Txt farbe={text ? "text" : "text2"} numberOfLines={1} style={s.fuellt}>{text ?? platzhalter}</Txt>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${text ?? platzhalter}`} accessibilityHint={fehler ?? "Öffnet die Auswahl"} onPress={onPress} style={({ pressed }) => [stil, gross && s.luft, pressed && s.gedrueckt]}>
+        {/* Bei großer Schrift bricht die Auswahl um, statt gekürzt zu werden. */}
+        <Txt farbe={text ? "text" : "text2"} numberOfLines={gross ? undefined : 1} style={s.fuellt}>{text ?? platzhalter}</Txt>
         <S size={20} color={f.text2} />
       </Pressable>
     </Rahmen>
@@ -146,6 +147,7 @@ const s = StyleSheet.create({
   unter: { marginTop: 6 },
   feld: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, borderRadius: RADIUS.feld, borderCurve: "continuous", borderWidth: 2 },
   hoch: { alignItems: "flex-start" },
+  luft: { paddingVertical: 8 },
   eingabe: { flex: 1, minWidth: 0, minHeight: 48, paddingVertical: 0, fontSize: 16, fontFamily: SCHRIFT[400] },
   mehrzeilig: { minHeight: 112, paddingVertical: 12, lineHeight: 22, textAlignVertical: "top" },
   auge: { width: TIPP, height: TIPP, marginRight: -12, alignItems: "center", justifyContent: "center" },

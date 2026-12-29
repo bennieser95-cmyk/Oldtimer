@@ -7,6 +7,9 @@
     "icon": "./assets/images/icon.png",
     "scheme": "oldtimergarage",
     "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true
+    },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#B0E97E",

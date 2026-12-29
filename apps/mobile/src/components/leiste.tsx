@@ -33,5 +33,5 @@ export function Leiste({ state, descriptors, navigateToTab }: Props) {
 const s = StyleSheet.create({
   platz: { position: "absolute", left: RAND, right: RAND, alignItems: "center", pointerEvents: "box-none" },
   pille: { width: "100%", maxWidth: 400, flexDirection: "row", justifyContent: "space-between", padding: 6, borderRadius: RADIUS.pille, boxShadow: "0 8px 24px rgba(14,14,12,0.18)" },
-  ziel: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
+  ziel: { width: 56, flexShrink: 1, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
 });

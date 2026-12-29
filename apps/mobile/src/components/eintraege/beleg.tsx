@@ -37,8 +37,8 @@ export function Belegbild({ uri }: { uri: string }) {
         <Image source={{ uri }} contentFit="contain" style={StyleSheet.absoluteFill} />
         <View style={[s.lupe, { backgroundColor: f.leiste }]}><ZoomIn size={20} color={f.aufLeiste} /></View>
       </Pressable>
-      <Modal visible={gross} animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setGross(false)}>
-        <View accessibilityViewIsModal style={[s.voll, { backgroundColor: f.hintergrund, paddingTop: Math.max(rand.top, 16), paddingBottom: rand.bottom }]}>
+      <Modal visible={gross} animationType="fade" statusBarTranslucent navigationBarTranslucent supportedOrientations={["portrait", "landscape"]} onRequestClose={() => setGross(false)}>
+        <View accessibilityViewIsModal style={[s.voll, { backgroundColor: f.hintergrund, paddingTop: Math.max(rand.top + 8, 16), paddingBottom: rand.bottom }]}>
           <View style={s.kopf}>
             <Knopf art="neben" symbol={X} nurSymbol onPress={() => setGross(false)}>Schließen</Knopf>
             <Txt art="stark">Beleg</Txt>
@@ -46,7 +46,7 @@ export function Belegbild({ uri }: { uri: string }) {
           </View>
           {/* Auf dem iPhone mit zwei Fingern weiter vergrößerbar. */}
           <ScrollView maximumZoomScale={5} minimumZoomScale={1} centerContent contentContainerStyle={s.mitte}>
-            <Image source={{ uri }} contentFit="contain" accessible accessibilityLabel="Dein Beleg" style={{ width, height: height - rand.top - rand.bottom - 80 }} />
+            <Image source={{ uri }} contentFit="contain" accessible accessibilityLabel="Dein Beleg" style={{ width, height: height - rand.top - rand.bottom - 88 }} />
           </ScrollView>
         </View>
       </Modal>

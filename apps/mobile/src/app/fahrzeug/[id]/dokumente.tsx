@@ -7,6 +7,7 @@ import { useApi, useDokumente } from "@oldtimer/shared/hooks";
 import { fehlerText } from "@oldtimer/shared/formular";
 import { hinweis } from "@oldtimer/shared/hinweis";
 import { Bildschirm, Kopf } from "@/components/bildschirm";
+import { Lesebreite } from "@/components/fahrzeug/seitenzustand";
 import { StiftKnopf, Zeile } from "@/components/eintraege/gemeinsam";
 import { Karte, Kreis } from "@/components/ui/karte";
 import { Knopf } from "@/components/ui/knopf";
@@ -24,19 +25,20 @@ export default function Dokumente() {
   const grenze = useNeu();
   const neu = () => grenze.eintrag(id, () => router.push({ pathname: "/formular/dokument", params: { fahrzeugId: id } }));
   return (
-    <Bildschirm neuLaden={q.refetch}>
-      <Kopf titel="Dokumente" zurueck aktionen={<Knopf symbol={Plus} nurSymbol onPress={neu}>Dokument hinzufügen</Knopf>} />
-      {q.isPending ? (
-        <Skeleton style={s.karte} />
-      ) : q.isError && !q.data ? (
-        <Fehlerzustand fehler={q.error} erneut={q.refetch} />
-      ) : !q.data.length ? (
-        <Leerzustand symbol={Folder} titel="Noch keine Dokumente" text="Leg Fahrzeugschein, Gutachten und Rechnungen als PDF oder Foto ab." aktion={<Knopf symbol={Plus} onPress={neu}>Dokument hinzufügen</Knopf>} />
-      ) : (
-        <Karte style={s.liste}>
-          {q.data.map((d, i) => <DokumentZeile key={d.id} dokument={d} erste={i === 0} />)}
-        </Karte>
-      )}
+    <Bildschirm kopf={<Kopf titel="Dokumente" zurueck aktionen={<Knopf symbol={Plus} nurSymbol onPress={neu}>Dokument hinzufügen</Knopf>} />} neuLaden={q.refetch}>
+      <Lesebreite>
+        {q.isPending ? (
+          <Skeleton style={s.karte} />
+        ) : q.isError && !q.data ? (
+          <Fehlerzustand fehler={q.error} erneut={q.refetch} />
+        ) : !q.data.length ? (
+          <Leerzustand symbol={Folder} titel="Noch keine Dokumente" text="Leg Fahrzeugschein, Gutachten und Rechnungen als PDF oder Foto ab." aktion={<Knopf symbol={Plus} onPress={neu}>Dokument hinzufügen</Knopf>} />
+        ) : (
+          <Karte style={s.liste}>
+            {q.data.map((d, i) => <DokumentZeile key={d.id} dokument={d} erste={i === 0} />)}
+          </Karte>
+        )}
+      </Lesebreite>
     </Bildschirm>
   );
 }

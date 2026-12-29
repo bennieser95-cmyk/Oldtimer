@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Pencil } from "lucide-react-native";
 import { TEXTE, barText, datumText, kmText, kwAusPs, saisonText, zahlText, type Fahrzeug } from "@oldtimer/shared";
-import { Bildschirm, Kopf } from "@/components/bildschirm";
+import { Bildschirm, Kopf, Spalten, useBreit } from "@/components/bildschirm";
 import { MitFahrzeug } from "@/components/fahrzeug/seitenzustand";
 import { Datenliste, Karte } from "@/components/ui/karte";
 import { Knopf } from "@/components/ui/knopf";
@@ -37,16 +37,25 @@ function zeilen(f: Fahrzeug): [string, string | number | null][] {
 }
 
 export default function Datenblatt() {
-  const { id } = useLocalSearchParams<{ id: string }>(), router = useRouter();
+  const { id } = useLocalSearchParams<{ id: string }>(), router = useRouter(), breit = useBreit();
   return (
     <MitFahrzeug id={id} titel="Datenblatt">
-      {(f, neuLaden) => (
-        <Bildschirm neuLaden={neuLaden}>
-          <Kopf titel="Datenblatt" zurueck aktionen={<Knopf art="neben" symbol={Pencil} nurSymbol onPress={() => router.push(`/formular/fahrzeug?id=${f.id}`)}>Datenblatt bearbeiten</Knopf>} />
-          <Karte><Datenliste zeilen={zeilen(f)} /></Karte>
-          {!!f.notizen && <Karte><Txt art="stark" ueberschrift>Notizen</Txt><Txt>{f.notizen}</Txt></Karte>}
-        </Bildschirm>
-      )}
+      {(f, neuLaden) => {
+        const alle = zeilen(f), halb = breit ? Math.ceil(alle.length / 2) : alle.length;
+        return (
+          <Bildschirm kopf={<Kopf titel="Datenblatt" zurueck aktionen={<Knopf art="neben" symbol={Pencil} nurSymbol onPress={() => router.push(`/formular/fahrzeug?id=${f.id}`)}>Datenblatt bearbeiten</Knopf>} />} neuLaden={neuLaden}>
+            <Spalten
+              links={<Karte><Datenliste zeilen={alle.slice(0, halb)} /></Karte>}
+              rechts={
+                <>
+                  {breit && <Karte><Datenliste zeilen={alle.slice(halb)} /></Karte>}
+                  {!!f.notizen && <Karte><Txt art="stark" ueberschrift>Notizen</Txt><Txt>{f.notizen}</Txt></Karte>}
+                </>
+              }
+            />
+          </Bildschirm>
+        );
+      }}
     </MitFahrzeug>
   );
 }

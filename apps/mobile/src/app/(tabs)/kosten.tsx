@@ -5,11 +5,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Fuel, Plus, ScanText, Wallet } from "lucide-react-native";
 import { MONATE, TEXTE, datumText, euroText, heuteIso, kostenUebersicht, zahlText, type Kostenart } from "@oldtimer/shared";
 import { useFahrzeuge, useKosten, useTankungen } from "@oldtimer/shared/hooks";
-import { Bildschirm, Kopf } from "@/components/bildschirm";
+import { Bildschirm, Kopf, Spalten, useBreit } from "@/components/bildschirm";
 import { Zeile, fahrzeugName } from "@/components/eintraege/gemeinsam";
 import { Chip } from "@/components/ui/auswahl";
 import { Auswahlfeld } from "@/components/ui/feld";
-import { Abschnittstitel, Datenliste, Karte, Kreis } from "@/components/ui/karte";
+import { Abschnittstitel, Datenliste, Karte, Kreis, useGross } from "@/components/ui/karte";
 import { Knopf } from "@/components/ui/knopf";
 import { Txt } from "@/components/ui/txt";
 import { Fehlerzustand, Leerzustand, Skeleton } from "@/components/ui/zustand";
@@ -17,7 +17,7 @@ import { useNeu } from "@/lib/grenze";
 import { useFarben } from "@/lib/thema";
 
 export default function Kosten() {
-  const router = useRouter(), qc = useQueryClient();
+  const router = useRouter(), qc = useQueryClient(), breit = useBreit(), gross = useGross();
   const kosten = useKosten(), tankungen = useTankungen(), autos = useFahrzeuge();
   const diesesJahr = +heuteIso().slice(0, 4);
   const [jahr, setJahr] = useState(diesesJahr);
@@ -39,17 +39,16 @@ export default function Kosten() {
   ].filter((x) => +x.datum.slice(0, 4) === jahr).sort((a, b) => b.datum.localeCompare(a.datum));
 
   return (
-    <Bildschirm mitLeiste neuLaden={() => qc.invalidateQueries({ queryKey: ["daten"] })}>
-      <Kopf titel="Kosten" aktionen={<Knopf symbol={Plus} nurSymbol onPress={neu}>Kosten eintragen</Knopf>} />
-      <Knopf art="neben" symbol={ScanText} onPress={scannen}>Beleg scannen</Knopf>
+    <Bildschirm kopf={<Kopf titel="Kosten" aktionen={<Knopf symbol={Plus} nurSymbol onPress={neu}>Kosten eintragen</Knopf>} />} mitLeiste neuLaden={() => qc.invalidateQueries({ queryKey: ["daten"] })}>
+      <Knopf art="neben" symbol={ScanText} onPress={scannen} style={breit && s.schmal}>Beleg scannen</Knopf>
       {fehlt ? (
         <Fehlerzustand fehler={fehlt.error} erneut={() => { void kosten.refetch(); void tankungen.refetch(); void autos.refetch(); }} />
       ) : kosten.isPending || tankungen.isPending || autos.isPending ? (
-        <><Skeleton style={s.filter} /><Skeleton style={s.diagramm} /><Skeleton style={s.filter} /></>
+        <Spalten links={<Skeleton style={s.diagramm} />} rechts={<><Skeleton style={s.filter} /><Skeleton style={s.filter} /></>} />
       ) : (
         <>
           {(autos.data?.length ?? 0) > 1 && (
-            <Auswahlfeld label="Fahrzeug" leer="Alle Fahrzeuge" wert={auto} onWert={setAuto} optionen={Object.fromEntries(autos.data!.map((f) => [f.id, fahrzeugName(f)]))} />
+            <Auswahlfeld style={breit && s.feld} label="Fahrzeug" leer="Alle Fahrzeuge" wert={auto} onWert={setAuto} optionen={Object.fromEntries(autos.data!.map((f) => [f.id, fahrzeugName(f)]))} />
           )}
           {jahre.length > 1 && (
             <View style={s.jahre} accessibilityLabel="Jahr">
@@ -59,38 +58,42 @@ export default function Kosten() {
           {!posten.length ? (
             <Leerzustand symbol={Wallet} titel={`Keine Kosten in ${jahr}`} text="Trag Rechnungen ein. Tankungen zählen von selbst mit." aktion={<Knopf symbol={Plus} onPress={neu}>Kosten eintragen</Knopf>} />
           ) : (
-            <>
-              <Karte>
-                <Txt art="anzeige" adjustsFontSizeToFit numberOfLines={1}>{euroText(summe)}</Txt>
-                <Txt art="klein" farbe="text2">{`Ausgaben ${jahr}, Monatswerte in Euro`}</Txt>
-                <Monatsbalken werte={jeMonat} />
-              </Karte>
-              <View>
-                <Abschnittstitel>Nach Art</Abschnittstitel>
-                <Karte style={s.liste}>
-                  <Datenliste zeilen={(Object.entries(jeArt) as [Kostenart, number][]).sort((a, b) => b[1] - a[1]).map(([art, cent]) => [TEXTE.kosten[art], euroText(cent)])} />
+            <Spalten
+              links={<>
+                <Karte>
+                  <Txt art="anzeige" adjustsFontSizeToFit numberOfLines={1}>{euroText(summe)}</Txt>
+                  <Txt art="klein" farbe="text2">{`Ausgaben ${jahr}, Monatswerte in Euro`}</Txt>
+                  <Monatsbalken werte={jeMonat} />
                 </Karte>
-              </View>
-              <View>
-                <Abschnittstitel>Einzelposten</Abschnittstitel>
-                <Karte style={s.liste}>
-                  {posten.map((p, i) => (
-                    <Zeile
-                      key={p.id} erste={i === 0} label={p.tankung ? "Tankprotokoll öffnen" : "Kosten ändern"}
-                      links={<Kreis symbol={p.tankung ? Fuel : Wallet} />}
-                      rechts={<Txt art="stark" style={s.zahlen}>{euroText(p.cent)}</Txt>}
-                      onPress={() => p.tankung
-                        ? router.push({ pathname: "/fahrzeug/[id]/tanken", params: { id: p.auto } })
-                        : router.push({ pathname: "/formular/kosten", params: { id: p.id, fahrzeugId: p.auto } })}
-                    >
-                      <Txt art="stark" numberOfLines={2}>{p.titel}</Txt>
-                      <Txt art="klein" farbe="text2">{`${datumText(p.datum)} · ${p.art}`}</Txt>
-                      {name(p.auto) && <Txt art="klein" farbe="text2" numberOfLines={1}>{name(p.auto)}</Txt>}
-                    </Zeile>
-                  ))}
-                </Karte>
-              </View>
-            </>
+                <View>
+                  <Abschnittstitel>Nach Art</Abschnittstitel>
+                  <Karte style={s.liste}>
+                    <Datenliste zeilen={(Object.entries(jeArt) as [Kostenart, number][]).sort((a, b) => b[1] - a[1]).map(([art, cent]) => [TEXTE.kosten[art], euroText(cent)])} />
+                  </Karte>
+                </View>
+              </>}
+              rechts={
+                <View>
+                  <Abschnittstitel>Einzelposten</Abschnittstitel>
+                  <Karte style={s.liste}>
+                    {posten.map((p, i) => (
+                      <Zeile
+                        key={p.id} erste={i === 0} label={p.tankung ? "Tankprotokoll öffnen" : "Kosten ändern"}
+                        links={<Kreis symbol={p.tankung ? Fuel : Wallet} />}
+                        rechts={<Txt art="stark" style={s.zahlen}>{euroText(p.cent)}</Txt>}
+                        onPress={() => p.tankung
+                          ? router.push({ pathname: "/fahrzeug/[id]/tanken", params: { id: p.auto } })
+                          : router.push({ pathname: "/formular/kosten", params: { id: p.id, fahrzeugId: p.auto } })}
+                      >
+                        <Txt art="stark" numberOfLines={gross ? undefined : 2}>{p.titel}</Txt>
+                        <Txt art="klein" farbe="text2">{`${datumText(p.datum)} · ${p.art}`}</Txt>
+                        {name(p.auto) && <Txt art="klein" farbe="text2" numberOfLines={gross ? undefined : 2}>{name(p.auto)}</Txt>}
+                      </Zeile>
+                    ))}
+                  </Karte>
+                </View>
+              }
+            />
           )}
         </>
       )}
@@ -122,6 +125,8 @@ function Monatsbalken({ werte }: { werte: number[] }) {
 
 const s = StyleSheet.create({
   filter: { height: 52 }, diagramm: { height: 260 },
+  schmal: { alignSelf: "flex-start" },
+  feld: { maxWidth: 480 },
   jahre: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   liste: { paddingVertical: 4 },
   zahlen: { fontVariant: ["tabular-nums"] },

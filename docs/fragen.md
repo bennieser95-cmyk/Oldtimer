@@ -113,3 +113,11 @@ Agenten: Neue Fragen unten anhängen, nie still raten.
     Jetzt: ja, der rote Text „seit X Tagen überfällig“ bleibt stehen. Aufwand: klein.
 40. **Soll der Knopf „Zum Fahrzeug“ im dunklen Modus heller sein?**
     Jetzt: Bei einem Fahrzeug ohne Foto hebt er sich kaum vom Hintergrund ab. Aufwand: sehr klein.
+41. **Darf „Noch kein Konto?“ am Handy über dem Anmelde-Knopf stehen?**
+    Jetzt: ja. Der Knopf steht fest unten, damit er immer sichtbar ist. Aufwand: klein.
+42. **Auf kleinen Handys (unter 700 px Höhe) und bei großer Schrift fehlt das grüne Auto auf der Anmeldung. In Ordnung?**
+    Jetzt: ja, sonst wären die Felder nicht ohne Rollen zu sehen. Aufwand: klein.
+43. **Der Fahrzeugname steht jetzt fest oben und zusätzlich groß unter dem Foto. Soll einer weg?**
+    Jetzt: beide. Aufwand: sehr klein.
+44. **Sollen die drei Stufen auf dem iPad hochkant nebeneinander stehen?**
+    Jetzt: untereinander, im Querformat nebeneinander. Aufwand: klein.

@@ -6,7 +6,7 @@ import { RADIUS } from "@oldtimer/shared";
 import { fehlerText } from "@oldtimer/shared/formular";
 import { RAND } from "@/lib/masse";
 import { useFarben } from "@/lib/thema";
-import { AufKarte } from "./karte";
+import { AufKarte, useGross } from "./karte";
 import { Knopf } from "./knopf";
 import { Txt } from "./txt";
 
@@ -15,14 +15,14 @@ import { Txt } from "./txt";
  * `eingabe`: Das Blatt hat Textfelder und muss über der Tastatur bleiben.
  */
 export function Blatt({ offen, onSchliessen, titel, eingabe, children }: { offen: boolean; onSchliessen: () => void; titel: string; eingabe?: boolean; children: ReactNode }) {
-  const f = useFarben(), rand = useSafeAreaInsets(), { height } = useWindowDimensions();
+  const f = useFarben(), rand = useSafeAreaInsets(), { height } = useWindowDimensions(), gross = useGross();
   // Android meldet die Tastatur nicht an ein Modal (die Ereignisse kommen nur aus dem Fenster dahinter).
   // Darum dort oben anschlagen und so niedrig bleiben, dass die Tastatur darunter passt.
   const oben = eingabe && Platform.OS === "android";
   return (
-    <Modal visible={offen} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={onSchliessen}>
+    <Modal visible={offen} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent supportedOrientations={["portrait", "landscape"]} onRequestClose={onSchliessen}>
       <KeyboardAvoidingView behavior="padding" enabled={Platform.OS === "ios"} style={[s.hinten, { paddingTop: rand.top + 8 }, oben && s.anfang]}>
-        <View accessibilityViewIsModal style={[s.blatt, { backgroundColor: f.flaeche, paddingBottom: Math.max(rand.bottom, RAND) }, oben && [s.oben, { maxHeight: height * 0.52, paddingBottom: RAND }]]}>
+        <View accessibilityViewIsModal style={[s.blatt, gross && s.hoch, { backgroundColor: f.flaeche, paddingBottom: Math.max(rand.bottom, RAND) }, oben && [s.oben, { maxHeight: height * 0.52, paddingBottom: RAND }]]}>
           <View style={s.kopf}>
             <Txt art="abschnitt" ueberschrift style={s.titel}>{titel}</Txt>
             <AufKarte value><Knopf art="neben" symbol={X} nurSymbol onPress={onSchliessen}>Schließen</Knopf></AufKarte>
@@ -69,6 +69,8 @@ const s = StyleSheet.create({
   anfang: { justifyContent: "flex-start", paddingHorizontal: 12 },
   oben: { borderRadius: RADIUS.karte },
   blatt: { flexShrink: 1, width: "100%", maxWidth: 560, maxHeight: "85%", borderTopLeftRadius: RADIUS.karte, borderTopRightRadius: RADIUS.karte, borderCurve: "continuous", paddingTop: 16 },
+  // Bei großer Schrift zählt jede Zeile: bis unter die Statusleiste.
+  hoch: { maxHeight: "100%" },
   kopf: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: RAND, paddingBottom: 8 },
   titel: { flex: 1 },
   inhalt: { flexGrow: 0, flexShrink: 1, paddingHorizontal: RAND },

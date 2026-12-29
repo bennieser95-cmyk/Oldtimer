@@ -59,7 +59,10 @@ Seiten liegen in `src/app/(app)/…` und beginnen mit `Seitenkopf`. Neue Hauptzi
 - `src/app/fahrzeug/[id]/…`: Seiten über den Tabs, `Kopf zurueck`.
 - `src/app/formular/…`: jedes Formular als eigene Route, `Formularseite`. Öffnen mit `router.push("/formular/tankung?fahrzeugId=…")`, nach dem Speichern `router.back()` und `hinweis("Gespeichert")`.
 - Diese drei sind in `src/app/_layout.tsx` geschützt. Ein neuer Ordner daneben muss dort in den Schutz.
-- Lange Listen: `FlatList` mit `contentContainerStyle={useListenrand(true)}`.
+- Lange Listen: `Seite kopf={…}`, darin `FlatList` mit `contentContainerStyle={useListenrand(true)}`.
+- Der Kopf steht fest unter der Statusleiste (`<Bildschirm kopf={<Kopf … />}>`), der Inhalt rollt nie dahinter.
+- iPad und große Fenster ab 700 px (`useBreit`): zwei Spalten mit `Spalten`, Formulare und Anmeldung mittig.
+- Große Systemschrift (`useGross` aus `ui/karte`): Werte rutschen unter den Text, nichts Wichtiges wird gekürzt.
 
 ## Bildschirme
 

@@ -1,5 +1,9 @@
 /** Abstände und Schriften, gleich wie im Web (docs/design.md). */
 export const RAND = 20;
+/** Ab dieser Breite (iPad, großes Fenster) stehen Inhalte in zwei Spalten. */
+export const BREIT = 700;
+/** Breiter werden Inhalte nie, sonst sind Zeilen quer auf dem iPad kaum zu lesen. */
+export const INHALT_MAX = 1100;
 export const TIPP = 44;
 /** Höhe der schwebenden Leiste samt Luft. Listen brauchen unten so viel Platz plus insets.bottom. */
 export const LEISTE_PLATZ = 96;

@@ -7,6 +7,7 @@ import { useAufgabeAendern, useAufgaben } from "@oldtimer/shared/hooks";
 import { fehlerText } from "@oldtimer/shared/formular";
 import { hinweis } from "@oldtimer/shared/hinweis";
 import { Bildschirm, Kopf } from "@/components/bildschirm";
+import { Lesebreite } from "@/components/fahrzeug/seitenzustand";
 import { Haken, Zeile } from "@/components/eintraege/gemeinsam";
 import { Segment } from "@/components/ui/auswahl";
 import { Karte } from "@/components/ui/karte";
@@ -26,26 +27,27 @@ export default function Aufgaben() {
   const liste = ansicht === "offen" ? offen : erledigt;
 
   return (
-    <Bildschirm neuLaden={q.refetch}>
-      <Kopf titel="Aufgaben" zurueck aktionen={<Knopf symbol={Plus} nurSymbol onPress={neu}>Aufgabe anlegen</Knopf>} />
-      {q.isPending ? (
-        <><Skeleton style={s.umschalter} /><Skeleton style={s.karte} /></>
-      ) : q.isError && !q.data ? (
-        <Fehlerzustand fehler={q.error} erneut={q.refetch} />
-      ) : !q.data.length ? (
-        <Leerzustand symbol={ListChecks} titel="Noch keine Aufgaben" text="Schreib auf, was am Fahrzeug gemacht werden muss." aktion={<Knopf symbol={Plus} onPress={neu}>Aufgabe anlegen</Knopf>} />
-      ) : (
-        <>
-          <Segment label="Aufgaben anzeigen" optionen={{ offen: `Offen (${offen.length})`, erledigt: `Erledigt (${erledigt.length})` }} wert={ansicht} onWert={setAnsicht} />
-          {liste.length ? (
-            <Karte style={s.liste}>
-              {liste.map((a, i) => <AufgabeZeile key={a.id} aufgabe={a} erste={i === 0} />)}
-            </Karte>
-          ) : (
-            <Leerzustand symbol={ListChecks} titel={ansicht === "offen" ? "Alles erledigt" : "Noch nichts erledigt"} text={ansicht === "offen" ? "Gerade steht nichts an." : "Abgehakte Aufgaben landen hier."} />
-          )}
-        </>
-      )}
+    <Bildschirm kopf={<Kopf titel="Aufgaben" zurueck aktionen={<Knopf symbol={Plus} nurSymbol onPress={neu}>Aufgabe anlegen</Knopf>} />} neuLaden={q.refetch}>
+      <Lesebreite>
+        {q.isPending ? (
+          <><Skeleton style={s.umschalter} /><Skeleton style={s.karte} /></>
+        ) : q.isError && !q.data ? (
+          <Fehlerzustand fehler={q.error} erneut={q.refetch} />
+        ) : !q.data.length ? (
+          <Leerzustand symbol={ListChecks} titel="Noch keine Aufgaben" text="Schreib auf, was am Fahrzeug gemacht werden muss." aktion={<Knopf symbol={Plus} onPress={neu}>Aufgabe anlegen</Knopf>} />
+        ) : (
+          <>
+            <Segment label="Aufgaben anzeigen" optionen={{ offen: `Offen (${offen.length})`, erledigt: `Erledigt (${erledigt.length})` }} wert={ansicht} onWert={setAnsicht} />
+            {liste.length ? (
+              <Karte style={s.liste}>
+                {liste.map((a, i) => <AufgabeZeile key={a.id} aufgabe={a} erste={i === 0} />)}
+              </Karte>
+            ) : (
+              <Leerzustand symbol={ListChecks} titel={ansicht === "offen" ? "Alles erledigt" : "Noch nichts erledigt"} text={ansicht === "offen" ? "Gerade steht nichts an." : "Abgehakte Aufgaben landen hier."} />
+            )}
+          </>
+        )}
+      </Lesebreite>
     </Bildschirm>
   );
 }

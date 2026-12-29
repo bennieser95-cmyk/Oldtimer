@@ -1,5 +1,5 @@
 import { createContext, use, type ReactNode } from "react";
-import { StyleSheet, View, type ViewProps } from "react-native";
+import { StyleSheet, View, useWindowDimensions, type ViewProps } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
 import { RADIUS } from "@oldtimer/shared";
 import { TIPP } from "@/lib/masse";
@@ -12,6 +12,9 @@ export function useEinsatz() {
   const f = useFarben();
   return use(AufKarte) ? f.flaeche2 : f.flaeche;
 }
+
+/** Große Schrift am Gerät: Nebeneinander darf dann umbrechen, nichts wird gekürzt. */
+export const useGross = () => useWindowDimensions().fontScale > 1.15;
 
 /** Weiße runde Fläche. Karten nie ineinander legen. */
 export function Karte({ style, children, ...rest }: ViewProps) {
@@ -36,12 +39,12 @@ export function Kreis({ symbol: S, gruen, gross }: { symbol: LucideIcon; gruen?:
 
 /** Überschrift eines Abschnitts mit Symbol links und Aktion rechts. */
 export function Abschnittstitel({ symbol: S, aktion, children }: { symbol?: LucideIcon; aktion?: ReactNode; children: string }) {
-  const f = useFarben();
+  const f = useFarben(), gross = useGross();
   return (
-    <View style={s.titel}>
+    <View style={[s.titel, gross && s.umbrechen]}>
       <View style={s.titelText}>
         {S && <S size={20} color={f.text} />}
-        <Txt art="abschnitt" ueberschrift numberOfLines={1} style={s.schrumpft}>{children}</Txt>
+        <Txt art="abschnitt" ueberschrift numberOfLines={gross ? undefined : 1} style={s.schrumpft}>{children}</Txt>
       </View>
       {aktion}
     </View>
@@ -66,15 +69,15 @@ export function Wertkarte({ symbol, wert, einheit, titel, style }: { symbol: Luc
 
 /** Zeilen wie im Datenblatt. Leere Werte erscheinen als „Keine Angabe“. */
 export function Datenliste({ zeilen }: { zeilen: [name: string, wert: string | number | null | undefined][] }) {
-  const f = useFarben();
+  const f = useFarben(), gross = useGross();
   return (
     <View>
       {zeilen.map(([name, wert], i) => {
         const leer = wert == null || wert === "";
         return (
-          <View key={name} accessible style={[s.zeile, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: f.linie }]}>
-            <Txt farbe="text2">{name}</Txt>
-            <Txt art={leer ? "text" : "stark"} farbe={leer ? "text2" : "text"} style={s.zeileWert}>{leer ? "Keine Angabe" : wert}</Txt>
+          <View key={name} accessible style={[s.zeile, gross && s.zeileGross, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: f.linie }]}>
+            <Txt farbe="text2" style={s.schrumpft}>{name}</Txt>
+            <Txt art={leer ? "text" : "stark"} farbe={leer ? "text2" : "text"} style={[s.zeileWert, gross && s.zeileWertGross]}>{leer ? "Keine Angabe" : wert}</Txt>
           </View>
         );
       })}
@@ -92,4 +95,8 @@ const s = StyleSheet.create({
   wertZeile: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: 4 },
   zeile: { flexDirection: "row", justifyContent: "space-between", gap: 24, paddingVertical: 10 },
   zeileWert: { flex: 1, textAlign: "right" },
+  umbrechen: { flexWrap: "wrap" },
+  zeileGross: { flexWrap: "wrap", columnGap: 16, rowGap: 2 },
+  // Passt der Wert nicht neben die Bezeichnung, bekommt er darunter die ganze Zeile.
+  zeileWertGross: { flexGrow: 1, flexShrink: 1, flexBasis: "auto" },
 });
