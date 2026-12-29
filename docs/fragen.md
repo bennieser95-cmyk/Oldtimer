@@ -7,16 +7,18 @@ Agenten: Neue Fragen unten anhängen, nie still raten.
 
 ## Zuerst: ohne diese Antworten geht es nicht weiter
 
+Was sonst bis zur Veröffentlichung fehlt, steht in [`veroeffentlichung.md`](veroeffentlichung.md).
+
 1. **Wie soll die App heißen?**
-   Jetzt: „Oldtimer Garage“ als Platzhalter. Aufwand: klein.
+   Jetzt: „Oldtimer Garage“ als Platzhalter. So heißt aber [schon eine App im App Store](https://apps.apple.com/de/app/oldtimer-garage/id6834482705) mit fast demselben Zweck, darum besser ein anderer Name. Aufwand: klein.
 2. **Hast du ein Apple-Entwicklerkonto und ein Google-Play-Konto?**
    Ohne beide kommt die App nicht in die Stores, beide kosten Geld. Jetzt: nichts angelegt.
 3. **Wo sollen Webseite, Datenbank und Bilder später liegen, und welche Domain soll es sein?**
-   Jetzt: alles auf deinem Rechner, austauschbar gebaut.
+   Jetzt: Datenbank und Dateien bei Supabase (Irland), die Webseite nur auf deinem Rechner. Offen sind der Server für die Webseite und die Domain.
 4. **Welcher Dienst soll E-Mails verschicken, zum Beispiel für „Passwort vergessen“?**
    Jetzt: Der Link steht nur im Fenster der Webseite. Aufwand: klein, braucht ein Konto von dir.
 5. **Soll die App kostenlos sein oder etwas kosten?**
-   Jetzt: keine Bezahlung. Aufwand für ein Abo im Store: mittel bis groß.
+   Jetzt: 1 Fahrzeug kostenlos, 29 € im Jahr oder einmal 79 €, Käufe nur nachgestellt. Aufwand für die echte Zahlung: mittel bis groß.
 
 ## Vor der Veröffentlichung
 
